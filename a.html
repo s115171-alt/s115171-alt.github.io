@@ -21,7 +21,7 @@
 
     body {
       margin: 0;
-      padding: 20px;
+      padding: 16px;
       font-family: "Courier New", "Microsoft JhengHei", monospace;
       background-color: var(--bg-grid);
       background-image:
@@ -236,7 +236,7 @@
           <label class="field-label" for="themeSelect">2. 選擇千禧配色主題</label>
           <select id="themeSelect">
             <option value="pastel">懷舊格線奶油 (Blue Grid & Cream)</option>
-            <option value="cyber">千禧甜酷粉藍 (Y2K Pink & Sky)</option>
+            <option value="cyber" selected>千禧甜酷粉藍 (Y2K Pink & Sky)</option>
             <option value="game">復古掌機藍紫 (Press Start Retro)</option>
           </select>
         </div>
@@ -276,7 +276,12 @@
       const ctx = canvas.getContext('2d');
       const statusBox = document.getElementById('statusBox');
 
+      window.addEventListener('error', function (e) {
+        statusBox.textContent = '頁面腳本錯誤：' + (e.message || '未知錯誤');
+      });
+
       const photos = [null, null, null, null];
+      const photoUrls = [null, null, null, null];
       let stickerSeed = 1;
 
       const themes = {
@@ -634,7 +639,5 @@
               const ax = anchorPoints[i][0];
               const ay = anchorPoints[i][1];
               const pickIdx = Math.floor(seededRandom(stickerSeed * 17 + i * 31) * names.length);
-              const jitterX = (seededRandom(stickerSeed * 13 + i * 7) - 0.5) * 18;
-              const jitterY = (seededRandom(stickerSeed * 19 + i * 11) - 0.5) * 18;
-              const scale = i === 9 ? 8 : 7;
-              drawPixelSprite(names[pickIdx]
+              const jitterX = (seededRandom(stickerSeed * 13 + i 
+
