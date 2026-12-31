@@ -6,18 +6,15 @@
   <title>Fruit Sando Studio</title>
   <style>
     :root {
-      --bg: #F6F3EC;
+      --bg: #F5F2EB;
       --surface: #FFFFFF;
       --ink: #4A3F37;
       --muted: #8E8277;
-      --wood: #D7B48A;
-      --wood-dark: #B99265;
-      --cream: #FFFDF9;
-      --accent: #E89AA5;
       --line: #E8E1D5;
+      --accent: #E38B98;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif;
@@ -27,83 +24,77 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      touch-action: none;
+      padding: 18px;
     }
 
     .app {
       width: 100%;
-      max-width: 780px;
-      aspect-ratio: 4 / 3;
-      min-height: 520px;
+      max-width: 840px;
+      height: 600px;
       background: var(--surface);
-      border-radius: 24px;
+      border-radius: 22px;
       border: 1px solid var(--line);
-      box-shadow: 0 20px 50px rgba(74, 63, 55, 0.08);
-      position: relative;
-      overflow: hidden;
+      box-shadow: 0 18px 45px rgba(74, 63, 55, 0.08);
       display: flex;
       flex-direction: column;
+      overflow: hidden;
     }
 
     .topbar {
-      padding: 18px 24px 12px;
+      padding: 14px 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid #F1ECE3;
+      border-bottom: 1px solid #EFEAE0;
       background: #FAF8F4;
+      flex-shrink: 0;
     }
 
-    .step-badge {
-      font-size: 13px;
-      color: var(--muted);
-      background: #EFECE6;
-      padding: 5px 12px;
-      border-radius: 999px;
-    }
-
-    .step-title { font-size: 16px; font-weight: 600; }
-    .step-sub { font-size: 12px; color: var(--muted); }
+    .step-title { font-size: 16px; font-weight: 700; }
+    .step-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .step-badge { font-size: 12px; color: var(--muted); background: #ECE7DD; padding: 5px 11px; border-radius: 999px; }
 
     .btn-ghost {
       border: 1px solid var(--line);
       background: #fff;
       color: var(--ink);
-      padding: 7px 14px;
+      padding: 6px 13px;
       border-radius: 999px;
       font-size: 13px;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
     }
 
     .stage {
       flex: 1;
       position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       background: var(--bg);
+      overflow: hidden;
+      touch-action: none;
     }
 
-    .screen { display: none; width: 100%; height: 100%; position: relative; align-items: center; justify-content: center; flex-direction: column; }
+    .screen {
+      display: none;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
     .screen.active { display: flex; }
 
     /* Menu */
     .menu-card {
-      width: min(540px, 90%);
+      width: min(540px, 92%);
       background: #fff;
       border: 1px solid var(--line);
       border-radius: 20px;
-      padding: 28px;
+      padding: 26px;
       text-align: center;
     }
     .menu-card h2 { font-size: 22px; margin-bottom: 6px; }
-    .menu-card p { font-size: 13px; color: var(--muted); margin-bottom: 22px; }
-    .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 22px; }
+    .menu-card p { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+    .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
     .choice {
       border: 1.5px solid var(--line);
       border-radius: 16px;
@@ -116,176 +107,99 @@
       align-items: center;
       gap: 8px;
     }
-    .choice .preview-row { display: flex; align-items: center; justify-content: center; gap: 2px; height: 34px; }
-    .choice img { width: 32px; height: 32px; object-fit: contain; }
     .choice.selected { border-color: var(--accent); background: #FFF5F6; }
 
     .btn-primary {
       background: var(--ink);
       color: #fff;
       border: none;
-      padding: 12px 28px;
+      padding: 11px 26px;
       border-radius: 999px;
-      font-size: 15px;
+      font-size: 14px;
       cursor: pointer;
     }
+
+    /* Whip */
+    .bowl-wrap { position: relative; width: 280px; height: 185px; display: flex; align-items: center; justify-content: center; }
+    .bowl-svg { width: 100%; height: 100%; }
+    .meter-box { margin-top: 14px; display: flex; align-items: center; gap: 12px; }
+    .progress-wrap { width: 230px; height: 9px; background: #E3DDD2; border-radius: 999px; overflow: hidden; }
+    .progress-bar { height: 100%; width: 0%; background: var(--accent); transition: width 0.08s linear; }
 
     /* Board */
     .board {
-      width: 440px;
-      max-width: 82%;
-      height: 270px;
-      background: linear-gradient(180deg, var(--wood), var(--wood-dark));
+      width: 540px;
+      max-width: 90%;
+      height: 330px;
+      background: linear-gradient(180deg, #E2C39B, #C7A174);
       border-radius: 18px;
-      box-shadow: 0 12px 24px rgba(110, 82, 50, 0.16), inset 0 2px 0 rgba(255,255,255,0.35);
+      box-shadow: 0 14px 28px rgba(105, 78, 48, 0.16), inset 0 2px 0 rgba(255,255,255,0.35);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: crosshair;
+    }
+
+    .bread-box { width: 224px; height: 224px; position: relative; }
+    .bread-svg { width: 100%; height: 100%; overflow: visible; }
+
+    .tool-pill {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      background: rgba(255,255,255,0.94);
+      border: 1px solid var(--line);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--ink);
+      pointer-events: none;
+    }
+
+    .fruit-tray { margin-top: 14px; display: flex; gap: 12px; }
+    .fruit-pick {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--line);
+      background: #fff;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--ink);
+    }
+    .fruit-pick:disabled { opacity: 0.35; cursor: default; }
+
+    .hint-bar { position: absolute; bottom: 12px; font-size: 12px; color: var(--muted); }
+
+    /* Eat */
+    .plate-scene {
+      width: 560px;
+      max-width: 92%;
+      height: 310px;
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
     }
-
-    .bowl {
-      width: 240px;
-      height: 150px;
-      background: linear-gradient(180deg, #EAE3DA, #CFC5B8);
-      border-radius: 0 0 120px 120px;
-      position: relative;
-      overflow: hidden;
-      border-top: 8px solid #DFD7CC;
+    .halves-row {
+      display: flex;
+      gap: 32px;
+      align-items: flex-end;
+      z-index: 2;
     }
-    .bowl-cream {
-      position: absolute;
-      left: 0; right: 0; bottom: 0;
-      height: 35%;
-      background: var(--cream);
-      transition: height 0.15s ease, border-radius 0.2s ease;
-    }
-
-    .progress-wrap {
-      width: 220px;
-      height: 8px;
-      background: #E5DFD5;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 18px;
-    }
-    .progress-bar { height: 100%; width: 0%; background: var(--ink); transition: width 0.1s; }
-
-    /* Bread & sando */
-    .bread {
-      width: 170px;
-      height: 170px;
-      background: var(--cream);
-      border: 10px solid #DFA96B;
-      border-radius: 22px;
-      position: relative;
-      box-shadow: 0 6px 14px rgba(0,0,0,0.08);
-      transition: all 0.25s ease;
-    }
-    .bread.trimmed { border-width: 0; border-radius: 6px; }
-    .cream-layer {
-      position: absolute;
-      inset: 0;
-      background: var(--cream);
-      opacity: 0;
-      border-radius: inherit;
-      transition: opacity 0.25s ease;
-      pointer-events: none;
-    }
-    .cream-layer.show { opacity: 1; }
-
-    .fruit-slot {
-      position: absolute;
-      width: 54px;
-      height: 54px;
-      transform: translate(-50%, -50%);
-      object-fit: contain;
-      filter: drop-shadow(0 3px 5px rgba(74, 63, 55, 0.18));
-      cursor: pointer;
-      user-select: none;
-      z-index: 3;
-    }
-
-    .fruit-tray img {
-      width: 34px;
-      height: 34px;
-      object-fit: contain;
-      pointer-events: none;
-    }
-
-    /* Draggable tools */
-    .tool {
-      position: absolute;
-      padding: 10px 16px;
-      background: #fff;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
-      font-size: 14px;
-      cursor: grab;
-      user-select: none;
-      z-index: 20;
-    }
-    .tool:active { cursor: grabbing; }
-
-    .cut-line {
-      position: absolute;
-      width: 4px;
-      height: 190px;
-      background: repeating-linear-gradient(to bottom, var(--ink) 0 8px, transparent 8px 14px);
-      opacity: 0.35;
-      pointer-events: none;
-      z-index: 5;
-    }
-
-    /* Cross section & bites */
-    .halves { display: flex; gap: 24px; align-items: center; }
-    .sando-half {
-      width: 0;
-      height: 0;
-      border-left: 85px solid transparent;
-      border-right: 85px solid transparent;
-      border-bottom: 145px solid #DFA96B;
-      position: relative;
+    .wedge-btn {
+      background: none;
+      border: none;
+      width: 175px;
+      height: 205px;
       cursor: pointer;
       transition: transform 0.25s ease, opacity 0.25s ease;
     }
-    .sando-half::after {
-      content: "";
-      position: absolute;
-      left: -73px;
-      top: 16px;
-      border-left: 73px solid transparent;
-      border-right: 73px solid transparent;
-      border-bottom: 122px solid var(--cream);
-    }
-    .sando-half .mini-fruits {
-      position: absolute;
-      top: 56px;
-      left: -46px;
-      width: 92px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 4px;
-      z-index: 2;
-    }
-    .sando-half .mini-fruits img {
-      width: 30px;
-      height: 30px;
-      object-fit: contain;
-      filter: drop-shadow(0 2px 3px rgba(74, 63, 55, 0.16));
-    }
-    .bite-1 { transform: scale(0.75) rotate(-6deg); }
-    .bite-2 { transform: scale(0.4) rotate(8deg); }
-    .bite-3 { opacity: 0; pointer-events: none; }
-
-    .footer-hint {
-      position: absolute;
-      bottom: 16px;
-      font-size: 13px;
-      color: var(--muted);
-    }
+    .wedge-btn:hover { transform: translateY(-5px); }
+    .wedge-btn.gone { opacity: 0; pointer-events: none; transform: scale(0.8); }
   </style>
 </head>
 <body>
@@ -296,7 +210,7 @@
         <div class="step-sub" id="stepSub">Pick your fruit sando</div>
       </div>
       <div style="display:flex;gap:8px;align-items:center;">
-        <span class="step-badge" id="stepBadge">0 / 7</span>
+        <span class="step-badge" id="stepBadge">Menu</span>
         <button class="btn-ghost" id="btnReset">Reset</button>
       </div>
     </div>
@@ -306,18 +220,18 @@
       <div class="screen active" id="screen-menu">
         <div class="menu-card">
           <h2>Fruit sando</h2>
-          <p>Whip cream, pipe over milk bread, layer fruit, trim crusts, and cut in half.</p>
+          <p>打發鮮奶油、抹醬、擺立體水果、封層、去邊、對切再一口口吃掉。</p>
           <div class="choices">
             <button class="choice selected" data-preset="strawberry">
-              <div class="preview-row" data-preview="strawberry"></div>
+              <svg width="48" height="48" viewBox="-26 -26 52 52" id="menuIconStrawberry"></svg>
               Strawberry
             </button>
             <button class="choice" data-preset="mixed">
-              <div class="preview-row" data-preview="mixed"></div>
+              <svg width="48" height="48" viewBox="-26 -26 52 52" id="menuIconMixed"></svg>
               Mixed
             </button>
             <button class="choice" data-preset="mango">
-              <div class="preview-row" data-preview="mango"></div>
+              <svg width="48" height="48" viewBox="-26 -26 52 52" id="menuIconMango"></svg>
               Mango
             </button>
           </div>
@@ -327,52 +241,79 @@
 
       <!-- 1: Whip -->
       <div class="screen" id="screen-whip">
-        <div class="bowl">
-          <div class="bowl-cream" id="bowlCream"></div>
+        <div class="bowl-wrap" id="bowlZone">
+          <svg class="bowl-svg" viewBox="0 0 280 185">
+            <defs>
+              <radialGradient id="creamDome" cx="38%" cy="32%" r="65%">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="72%" stop-color="#FAF5EC"/>
+                <stop offset="100%" stop-color="#E7DEC9"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="140" cy="162" rx="92" ry="12" fill="#000" opacity="0.08"/>
+            <path d="M22 48 Q140 182 258 48 Z" fill="#EAE4D9" stroke="#D1C7B7" stroke-width="3"/>
+            <path id="bowlCreamPath" d="M40 76 Q140 166 240 76 Q140 65 40 76 Z" fill="url(#creamDome)"/>
+            <ellipse cx="140" cy="48" rx="118" ry="15" fill="#F8F5EF" stroke="#D1C7B7" stroke-width="3"/>
+          </svg>
         </div>
-        <div class="progress-wrap"><div class="progress-bar" id="whipBar"></div></div>
-        <div class="tool" id="mixerTool" style="top: 26%; right: 22%;">🔌 Drag mixer</div>
-        <div class="footer-hint">Drag across the bowl until fluffy</div>
+        <div class="meter-box">
+          <div class="progress-wrap"><div class="progress-bar" id="whipBar"></div></div>
+          <span id="whipPct" style="font-size:12px;color:var(--muted);">0%</span>
+        </div>
+        <div class="hint-bar">在碗上按住滑鼠或觸控筆來回打發鮮奶油</div>
       </div>
 
-      <!-- 2: Board steps -->
+      <!-- 2: Board -->
       <div class="screen" id="screen-board">
         <div class="board" id="board">
-          <div class="cut-line" id="cutLine" style="display:none;"></div>
-          <div class="bread" id="bread">
-            <div class="cream-layer" id="creamLayer"></div>
+          <div class="tool-pill" id="toolPill">刷動塗抹</div>
+          <div class="bread-box">
+            <svg class="bread-svg" id="breadSvg" viewBox="0 0 224 224">
+              <defs>
+                <linearGradient id="breadCrumb" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#FFFDF8"/>
+                  <stop offset="100%" stop-color="#F2E7D5"/>
+                </linearGradient>
+                <linearGradient id="creamSpread" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#FFFFFF"/>
+                  <stop offset="100%" stop-color="#F3ECE0"/>
+                </linearGradient>
+              </defs>
+              <ellipse cx="112" cy="208" rx="92" ry="11" fill="#000" opacity="0.12"/>
+              <rect id="crustRect" x="14" y="14" width="196" height="196" rx="24" fill="#D59D5D"/>
+              <rect id="crumbRect" x="28" y="28" width="168" height="168" rx="15" fill="url(#breadCrumb)"/>
+              <rect id="creamRect" x="28" y="28" width="168" height="168" rx="15" fill="url(#creamSpread)" opacity="0"/>
+              <g id="fruitsGroup"></g>
+              <rect id="sealRect" x="28" y="28" width="168" height="168" rx="15" fill="#FFFFFF" opacity="0"/>
+              <line id="cutGuide" x1="28" y1="196" x2="196" y2="28" stroke="#4A3F37" stroke-width="3" stroke-dasharray="8 8" opacity="0"/>
+              <rect x="28" y="208" width="168" height="6" rx="3" fill="#E8DFD1"/>
+              <rect id="actionBar" x="28" y="208" width="0" height="6" rx="3" fill="#E38B98"/>
+            </svg>
           </div>
         </div>
-        <div class="tool" id="actionTool" style="bottom: 54px; right: 34px;">🔪 Drag</div>
-        <div class="footer-hint" id="boardHint"></div>
+        <div class="fruit-tray" id="fruitTray" style="display:none;"></div>
+        <div class="hint-bar" id="boardHint"></div>
       </div>
 
       <!-- 3: Eat -->
       <div class="screen" id="screen-eat">
-        <div class="halves">
-          <div class="sando-half" id="halfLeft"><div class="mini-fruits" id="miniLeft"></div></div>
-          <div class="sando-half" id="halfRight"><div class="mini-fruits" id="miniRight"></div></div>
+        <div class="plate-scene">
+          <svg style="position:absolute;bottom:14px;width:440px;height:110px;" viewBox="0 0 440 110">
+            <ellipse cx="220" cy="64" rx="195" ry="36" fill="#EFEAE0" stroke="#DDD4C5" stroke-width="3"/>
+            <ellipse cx="220" cy="60" rx="156" ry="25" fill="#FAF8F3"/>
+          </svg>
+          <div class="halves-row">
+            <button class="wedge-btn" id="halfLeft"></button>
+            <button class="wedge-btn" id="halfRight"></button>
+          </div>
         </div>
-        <button class="btn-primary" id="btnBite" style="margin-top: 24px;">Have a bite</button>
-        <div class="footer-hint" id="eatHint">Tap to take a bite</div>
+        <button class="btn-primary" id="btnBite" style="margin-top:8px;">Have a bite</button>
+        <div class="hint-bar" id="eatHint">點擊三明治或按鈕咬一口</div>
       </div>
     </div>
   </div>
 
   <script>
-    // 對應 ./images/ 裡的去背水果切片檔名
-    const FRUIT_IMAGES = {
-      strawberry: './images/strawberry.png',
-      kiwi: './images/kiwi.png',
-      mango: './images/mango.png'
-    };
-
-    const FRUIT_LABELS = {
-      strawberry: '草莓',
-      kiwi: '奇異果',
-      mango: '芒果'
-    };
-
     const PRESETS = {
       strawberry: ['strawberry', 'strawberry', 'strawberry'],
       mixed: ['strawberry', 'kiwi', 'mango'],
@@ -381,45 +322,124 @@
 
     const STEPS = [
       { key: 'menu', title: 'The menu', sub: 'Pick your fruit sando', badge: 'Menu' },
-      { key: 'whip', title: 'Whip the cream', sub: 'Drag mixer in the bowl', badge: '1 / 6' },
-      { key: 'pipe1', title: 'Pipe the cream', sub: 'Drag piping bag over bread', badge: '2 / 6' },
-      { key: 'lay', title: 'Lay the fruit', sub: 'Tap or drag fruit onto cream', badge: '3 / 6' },
-      { key: 'cover', title: 'Cover the fruit', sub: 'Drag piping bag to seal', badge: '4 / 6' },
-      { key: 'trim', title: 'Cut off the crusts', sub: 'Drag knife across to trim', badge: '5 / 6' },
-      { key: 'cut', title: 'Cut it in half', sub: 'Drag knife down the center', badge: '6 / 6' },
-      { key: 'eat', title: 'Have a bite', sub: 'Tap halves until finished', badge: 'Done' }
+      { key: 'whip', title: 'Whip the cream', sub: 'Rub across the bowl', badge: '1 / 6' },
+      { key: 'pipe1', title: 'Pipe the cream', sub: 'Drag across bread to spread', badge: '2 / 6' },
+      { key: 'lay', title: 'Lay the fruit', sub: 'Tap 3 plump fruits to place', badge: '3 / 6' },
+      { key: 'cover', title: 'Cover the fruit', sub: 'Drag across to seal with cream', badge: '4 / 6' },
+      { key: 'trim', title: 'Cut off the crusts', sub: 'Drag across to trim crusts', badge: '5 / 6' },
+      { key: 'cut', title: 'Cut it in half', sub: 'Drag across to slice diagonally', badge: '6 / 6' },
+      { key: 'eat', title: 'Have a bite', sub: 'Tap until finished', badge: 'Done' }
     ];
-
-    let stepIdx = 0;
-    let preset = 'strawberry';
-    let whipProgress = 0;
-    let placedFruits = [];
-    let bites = 0;
-    let dragging = false;
-    let toolProgress = 0;
 
     const $ = id => document.getElementById(id);
 
-    function createFruitImg(key, className = '') {
-      const img = document.createElement('img');
-      img.src = FRUIT_IMAGES[key];
-      img.alt = FRUIT_LABELS[key] || key;
-      if (className) img.className = className;
-      img.onerror = () => {
-        const span = document.createElement('span');
-        span.textContent = FRUIT_LABELS[key] || key;
-        span.style.fontSize = '12px';
-        img.replaceWith(span);
-      };
-      return img;
+    let stepIdx = 0;
+    let preset = 'strawberry';
+    let whip = 0;
+    let actionProg = 0;
+    let placedFruits = [];
+    let bites = 0;
+    let rubbingBowl = false;
+    let rubbingBoard = false;
+
+    // 立體飽滿水果 SVG（漸層、高光、側影、籽紋理）
+    function plumpFruitSVG(type, x, y, scale = 1, uid = 'f') {
+      if (type === 'strawberry') {
+        return `<g transform="translate(${x},${y}) scale(${scale})">
+          <defs>
+            <radialGradient id="sbGrad-${uid}" cx="35%" cy="28%" r="72%">
+              <stop offset="0%" stop-color="#FF9AA8"/>
+              <stop offset="55%" stop-color="#E75D73"/>
+              <stop offset="100%" stop-color="#B8384E"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="3" cy="18" rx="15" ry="6" fill="#5A2B24" opacity="0.22"/>
+          <path d="M0 -21 C16 -21 22 -3 0 22 C-22 -3 -16 -21 0 -21 Z" fill="url(#sbGrad-${uid})"/>
+          <ellipse cx="-6" cy="-7" rx="4.5" ry="8" transform="rotate(-18 -6 -7)" fill="#FFF" opacity="0.35"/>
+          <circle cx="-6" cy="2" r="1.2" fill="#FFE6A3"/>
+          <circle cx="6" cy="2" r="1.2" fill="#FFE6A3"/>
+          <circle cx="0" cy="10" r="1.2" fill="#FFE6A3"/>
+          <circle cx="-9" cy="-7" r="1.1" fill="#FFE6A3"/>
+          <circle cx="9" cy="-7" r="1.1" fill="#FFE6A3"/>
+          <path d="M-12 -18 L-4 -13 L0 -23 L4 -13 L12 -18 L6 -10 L0 -12 L-6 -10 Z" fill="#6CB56F"/>
+        </g>`;
+      }
+      if (type === 'kiwi') {
+        return `<g transform="translate(${x},${y}) scale(${scale})">
+          <defs>
+            <radialGradient id="kwGrad-${uid}" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#B6E57D"/>
+              <stop offset="68%" stop-color="#7FBE4B"/>
+              <stop offset="100%" stop-color="#5B8C34"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="3" cy="16" rx="16" ry="6" fill="#463D30" opacity="0.2"/>
+          <circle cx="0" cy="0" r="19" fill="#8C6A43"/>
+          <circle cx="0" cy="-1.5" r="16.5" fill="url(#kwGrad-${uid})"/>
+          <ellipse cx="0" cy="-1.5" rx="7.5" ry="6" fill="#F6FBE9"/>
+          <circle cx="-10" cy="-5" r="1.5" fill="#2E2A24"/>
+          <circle cx="10" cy="-5" r="1.5" fill="#2E2A24"/>
+          <circle cx="-9" cy="6" r="1.5" fill="#2E2A24"/>
+          <circle cx="9" cy="6" r="1.5" fill="#2E2A24"/>
+          <circle cx="0" cy="-11" r="1.5" fill="#2E2A24"/>
+          <circle cx="0" cy="9" r="1.5" fill="#2E2A24"/>
+          <ellipse cx="-6" cy="-9" rx="4" ry="2.2" transform="rotate(-25 -6 -9)" fill="#FFF" opacity="0.4"/>
+        </g>`;
+      }
+      return `<g transform="translate(${x},${y}) scale(${scale})">
+        <defs>
+          <linearGradient id="mgGrad-${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#FFE17D"/>
+            <stop offset="60%" stop-color="#F5A623"/>
+            <stop offset="100%" stop-color="#D97714"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="3" cy="16" rx="18" ry="6" fill="#6E4712" opacity="0.22"/>
+        <rect x="-18" y="-14" width="36" height="28" rx="11" fill="url(#mgGrad-${uid})" transform="rotate(-8)"/>
+        <rect x="-11" y="-8" width="22" height="16" rx="7" fill="#FFEAA0" opacity="0.65" transform="rotate(-8)"/>
+        <path d="M-12 -8 L6 -8" stroke="#FFF" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
+      </g>`;
     }
 
-    function renderMenuPreviews() {
-      document.querySelectorAll('.preview-row').forEach(row => {
-        const list = PRESETS[row.dataset.preview] || [];
-        row.innerHTML = '';
-        list.forEach(key => row.appendChild(createFruitImg(key)));
-      });
+    // 3D 立體厚切水果三明治斷面（含咬痕裁切）
+    function buildWedgeSVG(list, isLeft, biteLevel) {
+      const id = isLeft ? 'L' : 'R';
+      const clipHole = biteLevel === 1
+        ? `<path d="M 38 14 C 24 34 24 58 46 68 C 62 74 78 58 72 38 C 66 20 50 8 38 14 Z"/>`
+        : biteLevel === 2
+        ? `<path d="M 24 8 C 8 42 12 84 48 102 C 74 114 96 92 92 60 C 88 30 56 4 24 8 Z"/>`
+        : '';
+
+      const fA = list[0] || 'strawberry';
+      const fB = list[1] || 'kiwi';
+      const fC = list[2] || 'mango';
+
+      return `<svg viewBox="0 0 175 205" width="100%" height="100%">
+        <defs>
+          <clipPath id="bite-${id}">
+            <path d="M 0 0 L 175 0 L 175 205 L 0 205 Z ${clipHole}" clip-rule="evenodd"/>
+          </clipPath>
+        </defs>
+        <g clip-path="url(#bite-${id})">
+          <ellipse cx="90" cy="188" rx="64" ry="11" fill="#000" opacity="0.14"/>
+          <!-- 吐司側身厚度 -->
+          <path d="${isLeft ? '42 26 L138 176 L158 160 L66 18 Z' : '133 26 L37 176 L17 160 L109 18 Z'}" fill="#E6DAC8"/>
+          <!-- 外皮邊框 -->
+          <polygon points="42,26 146,176 24,176" fill="#FFFDF8" stroke="#D59D5D" stroke-width="9" stroke-linejoin="round"/>
+          <!-- 厚實鮮奶油夾心 -->
+          <polygon points="42,40 134,168 38,168" fill="#FFFFFF"/>
+          <!-- 立體果肉斷面 -->
+          ${plumpFruitSVG(fA, 62, 74, 0.92, id + '1')}
+          ${plumpFruitSVG(fB, 78, 114, 0.92, id + '2')}
+          ${plumpFruitSVG(fC, 96, 150, 0.88, id + '3')}
+        </g>
+      </svg>`;
+    }
+
+    function initMenuIcons() {
+      $('menuIconStrawberry').innerHTML = plumpFruitSVG('strawberry', 0, 0, 1.05, 'm1');
+      $('menuIconMixed').innerHTML = plumpFruitSVG('kiwi', -11, 6, 0.72, 'm2') + plumpFruitSVG('strawberry', 10, -2, 0.78, 'm3');
+      $('menuIconMango').innerHTML = plumpFruitSVG('mango', 0, 0, 1.05, 'm4');
     }
 
     function setStep(i) {
@@ -431,92 +451,95 @@
 
       document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
       if (s.key === 'menu') $('screen-menu').classList.add('active');
-      else if (s.key === 'whip') $('screen-whip').classList.add('active');
-      else if (s.key === 'eat') setupEat();
-      else setupBoardStep(s.key);
-    }
-
-    function setupBoardStep(key) {
-      $('screen-board').classList.add('active');
-      toolProgress = 0;
-      const bread = $('bread');
-      const cream = $('creamLayer');
-      const tool = $('actionTool');
-      const cutLine = $('cutLine');
-      const hint = $('boardHint');
-
-      cutLine.style.display = 'none';
-      tool.style.display = 'block';
-
-      if (key === 'pipe1') {
-        bread.classList.remove('trimmed');
-        cream.classList.remove('show');
-        clearFruits();
-        tool.textContent = '🧁 Drag to pipe';
-        hint.textContent = 'Drag across the bread to spread cream';
-      } else if (key === 'lay') {
-        cream.classList.add('show');
-        tool.style.display = 'none';
-        renderFruitTray();
-        hint.textContent = 'Tap all 3 fruit slices to arrange them';
-      } else if (key === 'cover') {
-        tool.textContent = '🧁 Drag to cover';
-        hint.textContent = 'Drag across to seal with cream & top bread';
-      } else if (key === 'trim') {
-        tool.textContent = '🔪 Drag to trim';
-        hint.textContent = 'Drag knife to trim the crusts';
-      } else if (key === 'cut') {
-        cutLine.style.display = 'block';
-        tool.textContent = '🔪 Drag to cut';
-        hint.textContent = 'Drag knife through the center';
+      else if (s.key === 'whip') {
+        whip = 0;
+        $('whipBar').style.width = '0%';
+        $('whipPct').textContent = '0%';
+        $('bowlCreamPath').setAttribute('d', 'M40 76 Q140 166 240 76 Q140 65 40 76 Z');
+        $('screen-whip').classList.add('active');
+      } else if (s.key === 'eat') {
+        setupEat();
+      } else {
+        setupBoard(s.key);
       }
     }
 
-    function clearFruits() {
-      placedFruits = [];
-      document.querySelectorAll('.fruit-slot, .fruit-tray').forEach(e => e.remove());
+    function setupBoard(key) {
+      $('screen-board').classList.add('active');
+      actionProg = 0;
+      $('actionBar').setAttribute('width', 0);
+      $('fruitTray').style.display = 'none';
+      $('cutGuide').setAttribute('opacity', 0);
+
+      if (key === 'pipe1') {
+        placedFruits = [];
+        $('fruitsGroup').innerHTML = '';
+        $('creamRect').setAttribute('opacity', 0);
+        $('sealRect').setAttribute('opacity', 0);
+        $('crustRect').setAttribute('opacity', 1);
+        $('toolPill').textContent = '刷動抹奶油';
+        $('boardHint').textContent = '在吐司上按住來回刷動鋪滿奶油';
+      } else if (key === 'lay') {
+        $('creamRect').setAttribute('opacity', 0.96);
+        $('toolPill').textContent = '點選水果';
+        $('boardHint').textContent = '點擊下方 3 顆立體水果放進奶油';
+        renderTray();
+      } else if (key === 'cover') {
+        $('toolPill').textContent = '刷動封層';
+        $('boardHint').textContent = '按住來回刷動蓋上一層奶油';
+      } else if (key === 'trim') {
+        $('toolPill').textContent = '刷動去邊';
+        $('boardHint').textContent = '按住來回刷動切掉吐司邊';
+      } else if (key === 'cut') {
+        $('cutGuide').setAttribute('opacity', 0.75);
+        $('toolPill').textContent = '刷動對切';
+        $('boardHint').textContent = '按住來回刷動對切三明治';
+      }
     }
 
-    function renderFruitTray() {
-      document.querySelectorAll('.fruit-tray').forEach(e => e.remove());
-      const tray = document.createElement('div');
-      tray.className = 'fruit-tray';
-      tray.style.cssText = 'position:absolute;bottom:48px;display:flex;gap:14px;';
-      PRESETS[preset].forEach(key => {
+    function renderTray() {
+      const tray = $('fruitTray');
+      tray.innerHTML = '';
+      tray.style.display = 'flex';
+      const coords = [{ x: 76, y: 142 }, { x: 148, y: 142 }, { x: 112, y: 82 }];
+
+      PRESETS[preset].forEach((type, idx) => {
         const btn = document.createElement('button');
-        btn.className = 'btn-ghost';
-        btn.style.padding = '6px 12px';
-        btn.appendChild(createFruitImg(key));
+        btn.className = 'fruit-pick';
+        btn.innerHTML = `<svg width="26" height="26" viewBox="-24 -24 48 48">${plumpFruitSVG(type, 0, 0, 0.95, 't' + idx)}</svg><span>${type}</span>`;
         btn.onclick = () => {
           if (placedFruits.length >= 3) return;
-          const coords = [{ x: 44, y: 92 }, { x: 126, y: 92 }, { x: 85, y: 48 }][placedFruits.length];
-          const el = createFruitImg(key, 'fruit-slot');
-          el.style.left = coords.x + 'px';
-          el.style.top = coords.y + 'px';
-          $('bread').appendChild(el);
-          placedFruits.push(key);
+          const pos = coords[placedFruits.length];
+          placedFruits.push({ type, ...pos });
+          $('fruitsGroup').innerHTML = placedFruits.map((f, i) => plumpFruitSVG(f.type, f.x, f.y, 1.08, 'p' + i)).join('');
           btn.disabled = true;
-          if (placedFruits.length === 3) setTimeout(() => setStep(4), 350);
+          if (placedFruits.length === 3) setTimeout(() => setStep(4), 320);
         };
         tray.appendChild(btn);
       });
-      $('stage').appendChild(tray);
     }
 
     function setupEat() {
       $('screen-eat').classList.add('active');
       bites = 0;
-      $('halfLeft').className = 'sando-half';
-      $('halfRight').className = 'sando-half';
-      const fruits = placedFruits.length ? placedFruits : PRESETS[preset];
-      $('miniLeft').innerHTML = '';
-      $('miniRight').innerHTML = '';
-      fruits.slice(0, 2).forEach(k => $('miniLeft').appendChild(createFruitImg(k)));
-      fruits.slice(1).forEach(k => $('miniRight').appendChild(createFruitImg(k)));
-      $('eatHint').textContent = 'Tap to take a bite';
+      renderEat();
+      $('eatHint').textContent = '點擊三明治或按鈕咬一口';
     }
 
-    // Menu interactions
+    function renderEat() {
+      const list = placedFruits.length ? placedFruits.map(f => f.type) : PRESETS[preset];
+      const lBite = Math.min(3, bites);
+      const rBite = Math.max(0, Math.min(3, bites - 3));
+
+      $('halfLeft').innerHTML = buildWedgeSVG(list, true, lBite);
+      $('halfRight').innerHTML = buildWedgeSVG([list[2], list[0], list[1]], false, rBite);
+
+      $('halfLeft').className = `wedge-btn ${lBite === 3 ? 'gone' : ''}`;
+      $('halfRight').className = `wedge-btn ${rBite === 3 ? 'gone' : ''}`;
+
+      if (bites >= 6) $('eatHint').textContent = '吃完了！按 Reset 再做一份';
+    }
+
     document.querySelectorAll('.choice').forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll('.choice').forEach(b => b.classList.remove('selected'));
@@ -524,65 +547,56 @@
         preset = btn.dataset.preset;
       };
     });
-    $('btnCook').onclick = () => {
-      whipProgress = 0;
-      $('whipBar').style.width = '0%';
-      $('bowlCream').style.height = '35%';
-      setStep(1);
-    };
-    $('btnReset').onclick = () => {
-      clearFruits();
-      setStep(0);
-    };
+    $('btnCook').onclick = () => setStep(1);
+    $('btnReset').onclick = () => setStep(0);
 
-    // Mixer & tool drag
-    const mixer = $('mixerTool');
-    let mixerDown = false;
-    mixer.addEventListener('pointerdown', () => mixerDown = true);
-    window.addEventListener('pointerup', () => { mixerDown = false; dragging = false; });
+    $('bowlZone').addEventListener('pointerdown', () => rubbingBowl = true);
+    $('board').addEventListener('pointerdown', () => {
+      if (STEPS[stepIdx].key !== 'lay') rubbingBoard = true;
+    });
+    window.addEventListener('pointerup', () => { rubbingBowl = false; rubbingBoard = false; });
+
     window.addEventListener('pointermove', e => {
-      if (mixerDown && STEPS[stepIdx].key === 'whip') {
-        const rect = $('stage').getBoundingClientRect();
-        mixer.style.left = (e.clientX - rect.left - 45) + 'px';
-        mixer.style.top = (e.clientY - rect.top - 20) + 'px';
-        whipProgress = Math.min(100, whipProgress + 2.4);
-        $('whipBar').style.width = whipProgress + '%';
-        $('bowlCream').style.height = (35 + whipProgress * 0.45) + '%';
-        if (whipProgress >= 100) {
-          mixerDown = false;
-          setTimeout(() => setStep(2), 250);
+      if (rubbingBowl && STEPS[stepIdx].key === 'whip' && e.buttons !== 0) {
+        whip = Math.min(100, whip + 3.5);
+        $('whipBar').style.width = whip + '%';
+        $('whipPct').textContent = Math.round(whip) + '%';
+        const lift = whip * 0.36;
+        $('bowlCreamPath').setAttribute('d', `M40 ${76 - lift} Q140 ${166 - lift * 0.6} 240 ${76 - lift} Q140 ${65 - lift} 40 ${76 - lift} Z`);
+        if (whip >= 100) {
+          rubbingBowl = false;
+          setTimeout(() => setStep(2), 200);
         }
       }
-      if (dragging && $('screen-board').classList.contains('active')) {
-        const rect = $('stage').getBoundingClientRect();
-        const tool = $('actionTool');
-        tool.style.left = (e.clientX - rect.left - 45) + 'px';
-        tool.style.top = (e.clientY - rect.top - 20) + 'px';
-        toolProgress = Math.min(100, toolProgress + 3.8);
-        if (toolProgress >= 100) {
-          dragging = false;
-          const key = STEPS[stepIdx].key;
-          if (key === 'pipe1') $('creamLayer').classList.add('show');
-          if (key === 'trim') $('bread').classList.add('trimmed');
+
+      if (rubbingBoard && e.buttons !== 0) {
+        const key = STEPS[stepIdx].key;
+        if (key === 'lay') return;
+        actionProg = Math.min(100, actionProg + 4.5);
+        $('actionBar').setAttribute('width', (actionProg / 100) * 168);
+        if (key === 'pipe1') $('creamRect').setAttribute('opacity', actionProg / 100);
+        if (key === 'cover') $('sealRect').setAttribute('opacity', (actionProg / 100) * 0.58);
+        if (key === 'trim') $('crustRect').setAttribute('opacity', 1 - actionProg / 100);
+
+        if (actionProg >= 100) {
+          rubbingBoard = false;
           setTimeout(() => setStep(stepIdx + 1), 220);
         }
       }
     });
 
-    $('actionTool').addEventListener('pointerdown', () => dragging = true);
-
-    $('btnBite').onclick = () => {
-      bites++;
-      if (bites === 1) $('halfLeft').classList.add('bite-1');
-      else if (bites === 2) { $('halfLeft').classList.add('bite-3'); $('halfRight').classList.add('bite-1'); }
-      else if (bites === 3) $('halfRight').classList.add('bite-2');
-      else {
-        $('halfRight').classList.add('bite-3');
-        $('eatHint').textContent = 'All done! Tap Reset to make another.';
+    function takeBite() {
+      if (bites < 6) {
+        bites++;
+        renderEat();
       }
-    };
+    }
 
-    renderMenuPreviews();
+    $('btnBite').onclick = takeBite;
+    $('halfLeft').onclick = takeBite;
+    $('halfRight').onclick = takeBite;
+
+    initMenuIcons();
   </script>
 </body>
 </html>
