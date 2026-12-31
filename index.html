@@ -3,22 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Fruit Sando 3D</title>
+  <title>Fruit Sando 3D Studio</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
-    html, body { width: 100%; height: 100%; overflow: hidden; background: #e9e4ee; font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #ece8f0; font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; }
     #canvas-wrap { position: fixed; inset: 0; touch-action: none; }
 
     .hud-top {
-      position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
-      width: min(640px, 92vw);
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      width: min(660px, 92vw);
       background: rgba(255, 252, 248, 0.92);
       backdrop-filter: blur(10px);
       border: 1px solid rgba(90, 72, 60, 0.12);
       border-radius: 18px;
-      padding: 12px 18px;
+      padding: 11px 18px;
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      box-shadow: 0 10px 30px rgba(45, 34, 48, 0.08);
+      box-shadow: 0 10px 28px rgba(45, 34, 48, 0.08);
       z-index: 10;
     }
     .hud-title { font-size: 15px; font-weight: 700; color: #3f332c; }
@@ -32,7 +32,7 @@
 
     .menu-overlay {
       position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
-      background: rgba(233, 228, 238, 0.55); backdrop-filter: blur(6px); z-index: 20;
+      background: rgba(236, 232, 240, 0.6); backdrop-filter: blur(6px); z-index: 20;
     }
     .menu-overlay.hidden { display: none; }
     .menu-card {
@@ -49,7 +49,7 @@
     .preset.active { border-color: #e28b9c; background: #fff3f5; }
 
     .bottom-bar {
-      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
       display: flex; gap: 10px; align-items: center; z-index: 10;
     }
     .progress-pill {
@@ -70,7 +70,7 @@
       <div class="hud-sub" id="stepSub">Pick your fruit sando</div>
     </div>
     <div class="hud-actions">
-      <button class="btn" id="btnAuto">Do it for me</button>
+      <button class="btn" id="btnAuto">Auto step</button>
       <button class="btn" id="btnReset">Kitchen</button>
     </div>
   </div>
@@ -78,7 +78,7 @@
   <div class="menu-overlay" id="menuOverlay">
     <div class="menu-card">
       <h1>Fruit sando</h1>
-      <p>拖曳攪拌器、刀子與擠花袋完成每一步；水果會保留在切面中。</p>
+      <p>用攪拌棒打發奶油、拖曳盤中水果上吐司、去邊對切後擺盤享用。</p>
       <div class="presets">
         <button class="preset active" data-preset="strawberry">Strawberry</button>
         <button class="preset" data-preset="mixed">Mixed</button>
@@ -98,241 +98,252 @@
   </div>
 
   <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
-      }
-    }
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
   </script>
   <script type="module">
     import * as THREE from 'three';
 
     const STEPS = [
       { key: 'menu', title: 'The menu', sub: 'Pick your fruit sando' },
-      { key: 'whip', title: 'Whip the cream', sub: 'Drag the mixer across the bowl until firm peaks' },
-      { key: 'slice', title: 'Slice the bread', sub: 'Drag the knife across to cut a thick slice' },
+      { key: 'whip', title: 'Whip the cream', sub: 'Drag the whisk around the bowl' },
+      { key: 'slice', title: 'Slice the bread', sub: 'Drag the knife across the bread' },
       { key: 'pipe1', title: 'Pipe the cream', sub: 'Drag the piping bag over the bread' },
-      { key: 'lay', title: 'Lay the fruit', sub: 'Click the 3 fruits on the plate to place them' },
-      { key: 'cover', title: 'Cover the fruit', sub: 'Drag the piping bag, then top bread seals it' },
-      { key: 'trim', title: 'Cut off the crusts', sub: 'Drag the knife to trim all 4 crusts' },
-      { key: 'cut', title: 'Cut it in half', sub: 'Drag the knife diagonally through the sando' },
+      { key: 'lay', title: 'Lay the fruit', sub: 'Drag fruits from the ceramic plate onto the bread' },
+      { key: 'cover', title: 'Cover & seal', sub: 'Drag the piping bag to seal with top bread' },
+      { key: 'trim', title: 'Trim the crusts', sub: 'Drag the knife to trim the bread edges' },
+      { key: 'cut', title: 'Cut in half', sub: 'Drag the knife diagonally to reveal cross-sections' },
+      { key: 'plate', title: 'Serve on plate', sub: 'Plating your fruit sando...' },
       { key: 'eat', title: 'Have a bite', sub: 'Tap the halves or button to eat' }
     ];
 
     const PRESETS = {
       strawberry: ['strawberry', 'strawberry', 'strawberry'],
-      mixed: ['orange', 'strawberry', 'kiwi'],
+      mixed: ['strawberry', 'kiwi', 'orange'],
       orange: ['orange', 'orange', 'orange']
     };
 
     const wrap = document.getElementById('canvas-wrap');
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#e9e4ee');
+    scene.background = new THREE.Color('#ece8f0');
 
-    const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(0, 7.6, 8.6);
-    camera.lookAt(0, 0.4, 0);
+    const camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 7.2, 8.2);
+    camera.lookAt(0, 0.25, 0);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 1.04;
     wrap.appendChild(renderer.domElement);
 
-    // Studio lighting matching video_1.mp4
-    scene.add(new THREE.AmbientLight('#fffaf5', 0.9));
-    const keyLight = new THREE.DirectionalLight('#fff5ea', 1.45);
+    scene.add(new THREE.AmbientLight('#fffaf5', 0.95));
+    const keyLight = new THREE.DirectionalLight('#fff5ea', 1.35);
     keyLight.position.set(5, 11, 6);
     keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(2048, 2048);
-    keyLight.shadow.camera.near = 1;
-    keyLight.shadow.camera.far = 28;
-    const d = 7;
-    keyLight.shadow.camera.left = -d; keyLight.shadow.camera.right = d;
-    keyLight.shadow.camera.top = d; keyLight.shadow.camera.bottom = -d;
+    keyLight.shadow.mapSize.set(1024, 1024);
     keyLight.shadow.bias = -0.0005;
     scene.add(keyLight);
+    scene.add(new THREE.DirectionalLight('#dce5ff', 0.4).position.set(-6, 5, -4));
 
-    const fillLight = new THREE.DirectionalLight('#dce5ff', 0.45);
-    fillLight.position.set(-6, 5, -4);
-    scene.add(fillLight);
-
-    // Procedural textures
-    function makeWoodTexture() {
+    function makeWoodTex() {
       const c = document.createElement('canvas'); c.width = 512; c.height = 512;
       const g = c.getContext('2d');
       g.fillStyle = '#cfa676'; g.fillRect(0, 0, 512, 512);
-      for (let i = 0; i < 120; i++) {
-        g.fillStyle = i % 2 ? 'rgba(130,86,42,0.08)' : 'rgba(255,232,196,0.07)';
-        g.fillRect(0, i * 4.3, 512, 2);
+      for (let i = 0; i < 110; i++) {
+        g.fillStyle = i % 2 ? 'rgba(120,78,38,0.08)' : 'rgba(255,235,205,0.07)';
+        g.fillRect(0, i * 4.7, 512, 2);
       }
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
     }
 
-    function makeBreadTexture(isCrust) {
+    function makeCutFruitTex(type) {
       const c = document.createElement('canvas'); c.width = 256; c.height = 256;
       const g = c.getContext('2d');
-      g.fillStyle = isCrust ? '#d39e62' : '#fbf7ef'; g.fillRect(0, 0, 256, 256);
-      for (let i = 0; i < 900; i++) {
-        const x = Math.random() * 256, y = Math.random() * 256, r = Math.random() * 2.2 + 0.5;
-        g.fillStyle = isCrust ? 'rgba(95,58,24,0.14)' : 'rgba(195,175,148,0.18)';
-        g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      g.clearRect(0, 0, 256, 256);
+
+      if (type === 'strawberry') {
+        g.fillStyle = '#fffdf9';
+        g.beginPath(); g.ellipse(128, 128, 92, 106, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#e7556b';
+        g.beginPath(); g.ellipse(128, 128, 82, 96, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#ffe9e6';
+        g.beginPath(); g.ellipse(128, 144, 34, 46, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#f9d67a';
+        for (let a = 0; a < Math.PI * 2; a += 0.45) {
+          g.beginPath(); g.arc(128 + Math.cos(a) * 60, 128 + Math.sin(a) * 70, 4, 0, Math.PI * 2); g.fill();
+        }
+      } else if (type === 'kiwi') {
+        g.fillStyle = '#8b6842';
+        g.beginPath(); g.arc(128, 128, 106, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#89c452';
+        g.beginPath(); g.arc(128, 128, 94, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#f4fae8';
+        g.beginPath(); g.arc(128, 128, 42, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#2d2924';
+        for (let a = 0; a < Math.PI * 2; a += 0.35) {
+          g.beginPath(); g.arc(128 + Math.cos(a) * 64, 128 + Math.sin(a) * 64, 4.5, 0, Math.PI * 2); g.fill();
+        }
+      } else {
+        g.fillStyle = '#f59b23';
+        g.beginPath(); g.arc(128, 128, 104, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#fff5e4';
+        g.beginPath(); g.arc(128, 128, 92, 0, Math.PI * 2); g.fill();
+        for (let i = 0; i < 8; i++) {
+          const a0 = (i * Math.PI) / 4 + 0.08;
+          const a1 = ((i + 1) * Math.PI) / 4 - 0.08;
+          g.fillStyle = '#ffaa2b';
+          g.beginPath(); g.moveTo(128, 128); g.arc(128, 128, 84, a0, a1); g.closePath(); g.fill();
+        }
       }
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
     }
 
-    const woodTex = makeWoodTexture();
-    const crumbTex = makeBreadTexture(false);
-    const crustTex = makeBreadTexture(true);
+    const cutTex = {
+      strawberry: makeCutFruitTex('strawberry'),
+      kiwi: makeCutFruitTex('kiwi'),
+      orange: makeCutFruitTex('orange')
+    };
 
-    // Table & Board
-    const table = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ color: '#ebe6f0', roughness: 0.95 }));
-    table.rotation.x = -Math.PI / 2; table.position.y = -0.35; table.receiveShadow = true;
+    const table = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ color: '#e8e3ed', roughness: 0.95 }));
+    table.rotation.x = -Math.PI / 2; table.position.y = -0.36; table.receiveShadow = true;
     scene.add(table);
 
     const boardGroup = new THREE.Group();
-    const boardMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(7.2, 0.36, 4.8),
-      new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.78 })
-    );
+    const boardMesh = new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.34, 4.8), new THREE.MeshStandardMaterial({ map: makeWoodTex(), roughness: 0.8 }));
     boardMesh.castShadow = true; boardMesh.receiveShadow = true;
     boardGroup.add(boardMesh);
     scene.add(boardGroup);
 
-    // Ceramic Plate (for fruit tray & eating)
-    const plateGroup = new THREE.Group();
-    const plateRim = new THREE.Mesh(
-      new THREE.CylinderGeometry(1.75, 1.35, 0.16, 40),
-      new THREE.MeshStandardMaterial({ color: '#f7f4ee', roughness: 0.35 })
-    );
-    plateRim.castShadow = true; plateRim.receiveShadow = true;
-    plateGroup.add(plateRim);
-    plateGroup.position.set(0, -0.1, -1.65);
-    plateGroup.visible = false;
-    scene.add(plateGroup);
+    // Dedicated ceramic fruit tray sitting on the board
+    const fruitTrayPlate = new THREE.Group();
+    const trayRim = new THREE.Mesh(new THREE.CylinderGeometry(1.32, 1.05, 0.14, 36), new THREE.MeshStandardMaterial({ color: '#f9f6f0', roughness: 0.35 }));
+    trayRim.castShadow = true; trayRim.receiveShadow = true;
+    fruitTrayPlate.add(trayRim);
+    fruitTrayPlate.position.set(2.35, 0.22, -0.35);
+    fruitTrayPlate.visible = false;
+    scene.add(fruitTrayPlate);
 
-    // Whip Bowl Scene Group
+    // Serving plate (slides to center for plating & eating)
+    const servingPlate = new THREE.Group();
+    const sRim = new THREE.Mesh(new THREE.CylinderGeometry(2.65, 2.05, 0.18, 48), new THREE.MeshStandardMaterial({ color: '#faf7f1', roughness: 0.32 }));
+    sRim.castShadow = true; sRim.receiveShadow = true;
+    servingPlate.add(sRim);
+    servingPlate.position.set(0, -0.25, 6);
+    servingPlate.visible = false;
+    scene.add(servingPlate);
+
+    // Bowl + Whisk (replaces rectangular mixer)
     const bowlGroup = new THREE.Group();
-    const bowlMat = new THREE.MeshStandardMaterial({ color: '#e6ded6', roughness: 0.3, side: THREE.DoubleSide });
     const bowlGeo = new THREE.LatheGeometry([
-      new THREE.Vector2(0.01, 0), new THREE.Vector2(1.1, 0.06), new THREE.Vector2(1.9, 0.55),
-      new THREE.Vector2(2.35, 1.45), new THREE.Vector2(2.45, 1.55), new THREE.Vector2(2.28, 1.55),
-      new THREE.Vector2(1.8, 0.68), new THREE.Vector2(0.01, 0.18)
-    ], 48);
-    const bowlMesh = new THREE.Mesh(bowlGeo, bowlMat);
+      new THREE.Vector2(0.01, 0), new THREE.Vector2(1.15, 0.08), new THREE.Vector2(2.0, 0.6),
+      new THREE.Vector2(2.4, 1.5), new THREE.Vector2(2.26, 1.5), new THREE.Vector2(1.85, 0.72), new THREE.Vector2(0.01, 0.2)
+    ], 44);
+    const bowlMesh = new THREE.Mesh(bowlGeo, new THREE.MeshStandardMaterial({ color: '#e6ded6', roughness: 0.32, side: THREE.DoubleSide }));
     bowlMesh.castShadow = true; bowlMesh.receiveShadow = true;
     bowlGroup.add(bowlMesh);
 
     const creamDome = new THREE.Mesh(
-      new THREE.SphereGeometry(1.75, 36, 20, 0, Math.PI * 2, 0, Math.PI * 0.55),
+      new THREE.SphereGeometry(1.75, 32, 18, 0, Math.PI * 2, 0, Math.PI * 0.55),
       new THREE.MeshStandardMaterial({ color: '#fffdf9', roughness: 0.55 })
     );
-    creamDome.scale.set(1.15, 0.28, 1.15);
-    creamDome.position.y = 0.85;
+    creamDome.scale.set(1.14, 0.26, 1.14); creamDome.position.y = 0.85;
     bowlGroup.add(creamDome);
-    bowlGroup.position.y = -0.25;
-    bowlGroup.visible = false;
+    bowlGroup.position.y = -0.22; bowlGroup.visible = false;
     scene.add(bowlGroup);
 
-    // Tools: Mixer, Knife, Piping Bag
-    const mixerGroup = new THREE.Group();
-    const mixerBody = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.85, 1.55), new THREE.MeshStandardMaterial({ color: '#e6dcd5', roughness: 0.45 }));
-    mixerBody.castShadow = true; mixerGroup.add(mixerBody);
-    const beaterL = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.035, 10, 20), new THREE.MeshStandardMaterial({ color: '#cfd4da', metalness: 0.7, roughness: 0.25 }));
-    beaterL.position.set(-0.2, -0.62, 0.25); beaterL.rotation.x = Math.PI / 2;
-    const beaterR = beaterL.clone(); beaterR.position.x = 0.2;
-    mixerGroup.add(beaterL, beaterR);
-    mixerGroup.visible = false;
-    scene.add(mixerGroup);
+    const whiskGroup = new THREE.Group();
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 1.35, 16), new THREE.MeshStandardMaterial({ color: '#b7895c', roughness: 0.65 }));
+    handle.position.y = 0.85; handle.castShadow = true;
+    whiskGroup.add(handle);
+    const wireMat = new THREE.MeshStandardMaterial({ color: '#d7dce2', metalness: 0.8, roughness: 0.22 });
+    for (let i = 0; i < 5; i++) {
+      const loop = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.022, 8, 22), wireMat);
+      loop.rotation.y = (i * Math.PI) / 5;
+      loop.position.y = -0.05;
+      whiskGroup.add(loop);
+    }
+    whiskGroup.visible = false;
+    scene.add(whiskGroup);
 
+    // Knife & Piping Bag
     const knifeGroup = new THREE.Group();
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.52, 2.7), new THREE.MeshStandardMaterial({ color: '#d7dce2', metalness: 0.75, roughness: 0.22 }));
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.46, 2.55), new THREE.MeshStandardMaterial({ color: '#d8dde3', metalness: 0.75, roughness: 0.25 }));
     blade.castShadow = true;
-    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 1.15, 20), new THREE.MeshStandardMaterial({ color: '#f3ede6', roughness: 0.4 }));
-    handle.rotation.x = Math.PI / 2; handle.position.z = -1.85;
-    knifeGroup.add(blade, handle);
+    const kHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.11, 1.05, 16), new THREE.MeshStandardMaterial({ color: '#f3ede6', roughness: 0.45 }));
+    kHandle.rotation.x = Math.PI / 2; kHandle.position.z = -1.7;
+    knifeGroup.add(blade, kHandle);
     knifeGroup.visible = false;
     scene.add(knifeGroup);
 
     const bagGroup = new THREE.Group();
-    const bagCone = new THREE.Mesh(new THREE.ConeGeometry(0.65, 1.75, 28, 1, true), new THREE.MeshStandardMaterial({ color: '#f8f5f0', roughness: 0.65, side: THREE.DoubleSide }));
-    bagCone.rotation.x = Math.PI; bagCone.position.y = 0.9; bagCone.castShadow = true;
-    const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.14, 0.32, 18), new THREE.MeshStandardMaterial({ color: '#c8cdd3', metalness: 0.7, roughness: 0.25 }));
-    tip.position.y = -0.12;
+    const bagCone = new THREE.Mesh(new THREE.ConeGeometry(0.58, 1.55, 24, 1, true), new THREE.MeshStandardMaterial({ color: '#f8f5f0', roughness: 0.65, side: THREE.DoubleSide }));
+    bagCone.rotation.x = Math.PI; bagCone.position.y = 0.82; bagCone.castShadow = true;
+    const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.13, 0.28, 16), new THREE.MeshStandardMaterial({ color: '#c8cdd3', metalness: 0.7, roughness: 0.25 }));
+    tip.position.y = -0.08;
     bagGroup.add(bagCone, tip);
     bagGroup.visible = false;
     scene.add(bagGroup);
 
-    // 3D Fruit builders (plump, sculpted)
-    function createFruitMesh(type, scale = 1) {
+    // Plump whole fruit meshes
+    function createWholeFruit(type, scale = 0.72) {
       const g = new THREE.Group();
       if (type === 'strawberry') {
-        const pts = [
-          new THREE.Vector2(0.01, -0.45), new THREE.Vector2(0.24, -0.35),
-          new THREE.Vector2(0.42, 0.02), new THREE.Vector2(0.32, 0.36), new THREE.Vector2(0.01, 0.48)
-        ];
-        const berry = new THREE.Mesh(new THREE.LatheGeometry(pts, 24), new THREE.MeshStandardMaterial({ color: '#e6556b', roughness: 0.38 }));
+        const pts = [new THREE.Vector2(0.01, -0.4), new THREE.Vector2(0.22, -0.3), new THREE.Vector2(0.36, 0.02), new THREE.Vector2(0.28, 0.32), new THREE.Vector2(0.01, 0.42)];
+        const berry = new THREE.Mesh(new THREE.LatheGeometry(pts, 20), new THREE.MeshStandardMaterial({ color: '#e6556b', roughness: 0.38 }));
         berry.castShadow = true; g.add(berry);
-        const cap = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.16, 7), new THREE.MeshStandardMaterial({ color: '#6cb36c', roughness: 0.65 }));
-        cap.position.y = 0.46; g.add(cap);
+        const cap = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.14, 7), new THREE.MeshStandardMaterial({ color: '#6cb36c', roughness: 0.65 }));
+        cap.position.y = 0.4; g.add(cap);
       } else if (type === 'kiwi') {
-        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.26, 24), new THREE.MeshStandardMaterial({ color: '#7eb94a', roughness: 0.5 }));
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.24, 20), new THREE.MeshStandardMaterial({ color: '#7eb94a', roughness: 0.52 }));
         body.castShadow = true; g.add(body);
-        const core = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.28, 16), new THREE.MeshStandardMaterial({ color: '#f3f9e8', roughness: 0.6 }));
-        g.add(core);
       } else {
-        const seg = new THREE.Mesh(new THREE.SphereGeometry(0.44, 24, 18, 0, Math.PI * 0.65), new THREE.MeshStandardMaterial({ color: '#f69e28', roughness: 0.35 }));
+        const seg = new THREE.Mesh(new THREE.SphereGeometry(0.38, 20, 16, 0, Math.PI * 0.65), new THREE.MeshStandardMaterial({ color: '#f69e28', roughness: 0.36 }));
         seg.castShadow = true; g.add(seg);
       }
       g.scale.setScalar(scale);
       return g;
     }
 
-    // Sandwich Assembly Group
+    // Sandwich group (single steady crust frame, smooth trim scaling)
     const sandoGroup = new THREE.Group();
-    sandoGroup.position.set(0, 0.18, 0);
+    sandoGroup.position.set(-0.65, 0.17, 0);
     scene.add(sandoGroup);
 
-    const crumbMat = new THREE.MeshStandardMaterial({ map: crumbTex, roughness: 0.85 });
-    const crustMat = new THREE.MeshStandardMaterial({ map: crustTex, roughness: 0.82 });
-    const creamMat = new THREE.MeshStandardMaterial({ color: '#fffdf9', roughness: 0.6 });
+    const crumbMat = new THREE.MeshStandardMaterial({ color: '#fbf7ef', roughness: 0.85 });
+    const crustMat = new THREE.MeshStandardMaterial({ color: '#d49d5e', roughness: 0.82 });
+    const creamMat = new THREE.MeshStandardMaterial({ color: '#fffdf9', roughness: 0.58 });
 
-    const bottomBread = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.34, 2.3), crumbMat);
-    bottomBread.position.y = 0.17; bottomBread.castShadow = true; bottomBread.receiveShadow = true;
-    const bottomCrust = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.32, 2.38), crustMat);
-    bottomCrust.position.y = 0.16;
+    const bottomBread = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.3, 2.2), crumbMat);
+    bottomBread.position.y = 0.15; bottomBread.castShadow = true; bottomBread.receiveShadow = true;
+    const bottomCrust = new THREE.Mesh(new THREE.BoxGeometry(2.28, 0.28, 2.28), crustMat);
+    bottomCrust.position.y = 0.14;
 
-    const creamBase = new THREE.Mesh(new THREE.BoxGeometry(2.18, 0.28, 2.18), creamMat);
-    creamBase.position.y = 0.46; creamBase.visible = false; creamBase.castShadow = true;
+    const creamBase = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.24, 2.12), creamMat);
+    creamBase.position.y = 0.41; creamBase.visible = false;
 
-    const creamSeal = new THREE.Mesh(new THREE.BoxGeometry(2.22, 0.56, 2.22), creamMat);
-    creamSeal.position.y = 0.72; creamSeal.visible = false; creamSeal.castShadow = true;
+    const creamSeal = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.48, 2.14), creamMat);
+    creamSeal.position.y = 0.68; creamSeal.visible = false;
 
-    const topBread = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.34, 2.3), crumbMat);
-    topBread.position.y = 1.65; topBread.visible = false; topBread.castShadow = true;
-    const topCrust = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.32, 2.38), crustMat);
-    topCrust.position.y = 1.65; topCrust.visible = false;
+    const topBread = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.3, 2.2), crumbMat);
+    topBread.position.y = 1.48; topBread.visible = false; topBread.castShadow = true;
+    const topCrust = new THREE.Mesh(new THREE.BoxGeometry(2.28, 0.28, 2.28), crustMat);
+    topCrust.position.y = 1.48; topCrust.visible = false;
 
     const fruitsHolder = new THREE.Group();
     sandoGroup.add(bottomCrust, bottomBread, creamBase, fruitsHolder, creamSeal, topCrust, topBread);
 
-    // Halves Group (for cut & eat)
+    // Halves with real cross-section discs
     const halvesGroup = new THREE.Group();
     halvesGroup.visible = false;
     scene.add(halvesGroup);
 
-    let stepIdx = 0;
-    let preset = 'strawberry';
-    let progress = 0;
-    let placedCount = 0;
-    let bites = 0;
-    let isDragging = false;
-    let autoTimer = null;
-    const plateFruits = [];
-    const halfMeshes = [];
+    let stepIdx = 0, preset = 'strawberry', progress = 0, placedCount = 0, bites = 0;
+    let isDragging = false, draggedFruit = null, autoTimer = null;
+    const trayFruits = [], halfMeshes = [];
+    let targetBoardY = 0, targetPlateZ = 6;
 
     const $ = id => document.getElementById(id);
 
@@ -345,92 +356,93 @@
       $('barFill').style.width = pct + '%';
       $('progPct').textContent = pct + '%';
       $('btnBite').style.display = s.key === 'eat' ? 'inline-block' : 'none';
-      $('progPill').style.display = s.key === 'menu' ? 'none' : 'flex';
-    }
-
-    function clearPlateFruits() {
-      plateFruits.forEach(m => plateGroup.remove(m));
-      plateFruits.length = 0;
+      $('progPill').style.display = (s.key === 'menu' || s.key === 'plate') ? 'none' : 'flex';
     }
 
     function buildHalves() {
-      halvesGroup.clear();
-      halfMeshes.length = 0;
+      halvesGroup.clear(); halfMeshes.length = 0;
       const list = PRESETS[preset];
-      [-1.35, 1.35].forEach((xPos, idx) => {
+      [-0.85, 0.85].forEach((xPos, idx) => {
         const g = new THREE.Group();
-        const slab = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.25, 2.05), creamMat);
+        const slab = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.15, 1.98), creamMat);
         slab.castShadow = true; slab.receiveShadow = true;
-        const backCrust = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.28, 2.08), crustMat);
-        backCrust.position.x = idx === 0 ? -0.56 : 0.56;
-        g.add(slab, backCrust);
+        const outerCrust = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.18, 2.02), crustMat);
+        outerCrust.position.x = idx === 0 ? -0.52 : 0.52;
+        g.add(slab, outerCrust);
 
-        // Cross-section fruits on the inner cut face
-        const zOffsets = [-0.62, 0, 0.62];
+        // Real fruit cross-sections on the inner cut face
+        const zOffsets = [-0.58, 0, 0.58];
         zOffsets.forEach((z, i) => {
-          const f = createFruitMesh(list[i], 0.56);
-          f.rotation.z = Math.PI / 2;
-          f.position.set(idx === 0 ? 0.52 : -0.52, 0, z);
-          g.add(f);
+          const disc = new THREE.Mesh(
+            new THREE.CircleGeometry(0.36, 24),
+            new THREE.MeshBasicMaterial({ map: cutTex[list[i]], transparent: true, side: THREE.DoubleSide })
+          );
+          disc.rotation.y = idx === 0 ? Math.PI / 2 : -Math.PI / 2;
+          disc.position.set(idx === 0 ? 0.485 : -0.485, 0.02, z);
+          g.add(disc);
         });
-
-        g.position.set(xPos, 0.62, 0);
-        halvesGroup.add(g);
-        halfMeshes.push(g);
+        g.position.set(xPos, 0.58, 0);
+        halvesGroup.add(g); halfMeshes.push(g);
       });
     }
 
     function goStep(i) {
       clearInterval(autoTimer);
-      stepIdx = i;
-      progress = 0;
+      stepIdx = i; progress = 0;
       const key = STEPS[i].key;
 
       $('menuOverlay').classList.toggle('hidden', key !== 'menu');
       bowlGroup.visible = key === 'whip';
-      mixerGroup.visible = key === 'whip';
+      whiskGroup.visible = key === 'whip';
       knifeGroup.visible = key === 'slice' || key === 'trim' || key === 'cut';
       bagGroup.visible = key === 'pipe1' || key === 'cover';
-      plateGroup.visible = key === 'lay' || key === 'eat';
+      fruitTrayPlate.visible = key === 'lay';
       sandoGroup.visible = ['slice', 'pipe1', 'lay', 'cover', 'trim'].includes(key);
-      halvesGroup.visible = key === 'cut' || key === 'eat';
+      halvesGroup.visible = key === 'cut' || key === 'plate' || key === 'eat';
+      servingPlate.visible = key === 'plate' || key === 'eat';
 
-      if (key === 'slice') {
+      targetBoardY = (key === 'plate' || key === 'eat') ? -5.5 : 0;
+      targetPlateZ = (key === 'plate' || key === 'eat') ? 0 : 6;
+
+      if (key === 'whip') {
+        creamDome.scale.y = 0.26; creamDome.position.y = 0.85;
+        whiskGroup.position.set(0, 1.05, 0);
+      } else if (key === 'slice') {
         bottomBread.visible = true; bottomCrust.visible = true;
+        bottomCrust.scale.set(1, 1, 1); topCrust.scale.set(1, 1, 1);
         creamBase.visible = false; creamSeal.visible = false;
         topBread.visible = false; topCrust.visible = false;
         fruitsHolder.clear(); placedCount = 0;
-        knifeGroup.position.set(0, 0.9, 0); knifeGroup.rotation.set(0, Math.PI / 2, 0);
+        knifeGroup.position.set(-0.65, 0.72, 0); knifeGroup.rotation.set(0, Math.PI / 2, 0);
       } else if (key === 'pipe1') {
-        bagGroup.position.set(0, 1.35, 0);
+        bagGroup.position.set(-0.65, 1.15, 0);
       } else if (key === 'lay') {
-        clearPlateFruits();
-        const offsets = [-0.85, 0, 0.85];
+        trayFruits.forEach(m => fruitTrayPlate.remove(m)); trayFruits.length = 0;
+        const pos = [[-0.55, 0.36, -0.25], [0.55, 0.36, -0.25], [0, 0.36, 0.52]];
         PRESETS[preset].forEach((t, idx) => {
-          const m = createFruitMesh(t, 0.72);
-          m.position.set(offsets[idx], 0.42, 0);
-          m.userData = { type: t, index: idx, placed: false };
-          plateGroup.add(m);
-          plateFruits.push(m);
+          const m = createWholeFruit(t, 0.75);
+          m.position.set(...pos[idx]);
+          m.userData = { type: t, placed: false, home: pos[idx].slice() };
+          fruitTrayPlate.add(m); trayFruits.push(m);
         });
       } else if (key === 'cover') {
-        bagGroup.position.set(0, 1.55, 0);
+        bagGroup.position.set(-0.65, 1.35, 0);
       } else if (key === 'trim') {
-        knifeGroup.position.set(0, 0.9, 1.25); knifeGroup.rotation.set(0, 0, 0);
+        knifeGroup.position.set(-0.65, 0.72, 1.15); knifeGroup.rotation.set(0, 0, 0);
       } else if (key === 'cut') {
         buildHalves();
-        halvesGroup.position.set(0, 0.18, 0);
-        halfMeshes[0].position.x = -0.54;
-        halfMeshes[1].position.x = 0.54;
-        knifeGroup.position.set(0, 1.55, 0); knifeGroup.rotation.set(0, Math.PI / 2, 0);
-      } else if (key === 'eat') {
-        bites = 0;
+        halvesGroup.position.set(-0.65, 0.17, 0);
+        halfMeshes[0].position.x = -0.49; halfMeshes[1].position.x = 0.49;
+        knifeGroup.position.set(-0.65, 1.25, 0); knifeGroup.rotation.set(0, Math.PI / 4, 0);
+      } else if (key === 'plate') {
         buildHalves();
-        plateGroup.position.set(0, -0.05, 0);
-        plateGroup.scale.setScalar(1.55);
-        halvesGroup.position.set(0, 0.35, 0);
-        halfMeshes[0].position.x = -1.25;
-        halfMeshes[1].position.x = 1.25;
+        halvesGroup.position.set(0, 0.12, 0);
+        halfMeshes[0].position.x = -1.05; halfMeshes[1].position.x = 1.05;
+        setTimeout(() => goStep(9), 900);
+      } else if (key === 'eat') {
+        bites = 0; buildHalves();
+        halvesGroup.position.set(0, 0.12, 0);
+        halfMeshes[0].position.x = -1.05; halfMeshes[1].position.x = 1.05;
       }
       setHUD();
     }
@@ -438,46 +450,42 @@
     function advanceProgress(delta) {
       const key = STEPS[stepIdx].key;
       progress = Math.min(100, progress + delta);
+      const t = progress / 100;
 
       if (key === 'whip') {
-        creamDome.scale.y = 0.28 + (progress / 100) * 0.42;
-        creamDome.position.y = 0.85 + (progress / 100) * 0.24;
+        creamDome.scale.y = 0.26 + t * 0.44;
+        creamDome.position.y = 0.85 + t * 0.24;
       } else if (key === 'pipe1') {
         creamBase.visible = true;
-        creamBase.scale.set(0.3 + 0.7 * (progress / 100), 0.25 + 0.75 * (progress / 100), 1);
+        creamBase.scale.set(0.25 + 0.75 * t, 0.25 + 0.75 * t, 1);
       } else if (key === 'cover') {
-        creamSeal.visible = true;
-        creamSeal.scale.y = progress / 100;
-        if (progress > 65) {
+        creamSeal.visible = true; creamSeal.scale.y = t;
+        if (t > 0.55) {
           topBread.visible = true; topCrust.visible = true;
-          const t = (progress - 65) / 35;
-          topBread.position.y = 1.65 - t * 0.56;
-          topCrust.position.y = 1.65 - t * 0.56;
+          const k = (t - 0.55) / 0.45;
+          topBread.position.y = 1.48 - k * 0.44;
+          topCrust.position.y = 1.48 - k * 0.44;
         }
       } else if (key === 'trim') {
-        const s = 1 - (progress / 100) * 0.04;
+        const s = 1 - t * 0.05;
         bottomCrust.scale.set(s, 1, s);
         topCrust.scale.set(s, 1, s);
-        if (progress >= 100) { bottomCrust.visible = false; topCrust.visible = false; }
       } else if (key === 'cut') {
-        const sep = (progress / 100) * 0.95;
-        halfMeshes[0].position.x = -0.54 - sep;
-        halfMeshes[1].position.x = 0.54 + sep;
+        halfMeshes[0].position.x = -0.49 - t * 0.56;
+        halfMeshes[1].position.x = 0.49 + t * 0.56;
       }
-
       setHUD();
       if (progress >= 100) {
         isDragging = false;
-        setTimeout(() => goStep(stepIdx + 1), 320);
+        setTimeout(() => goStep(stepIdx + 1), 240);
       }
     }
 
-    // Pointer interaction
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
-    const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.75);
+    const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.6);
 
-    function updatePointer(e) {
+    function setRay(e) {
       const r = renderer.domElement.getBoundingClientRect();
       pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
       pointer.y = -((e.clientY - r.top) / r.height) * 2 + 1;
@@ -485,60 +493,73 @@
     }
 
     renderer.domElement.addEventListener('pointerdown', e => {
-      updatePointer(e);
+      setRay(e);
       const key = STEPS[stepIdx].key;
       if (key === 'lay') {
-        const hits = raycaster.intersectObjects(plateFruits, true);
+        const hits = raycaster.intersectObjects(trayFruits, true);
         if (hits.length) {
           let obj = hits[0].object;
           while (obj.parent && !obj.userData.type) obj = obj.parent;
-          if (obj.userData.type && !obj.userData.placed) {
-            obj.userData.placed = true;
-            obj.visible = false;
-            const f = createFruitMesh(obj.userData.type, 0.72);
-            const spots = [[-0.62, 0.78, -0.35], [0.62, 0.78, 0.35], [0, 0.86, 0]];
-            f.position.set(...spots[placedCount]);
-            fruitsHolder.add(f);
-            placedCount++;
-            if (placedCount === 3) setTimeout(() => goStep(stepIdx + 1), 350);
-          }
+          if (obj.userData.type && !obj.userData.placed) draggedFruit = obj;
         }
         return;
       }
-      if (key === 'eat') {
-        takeBite();
-        return;
-      }
+      if (key === 'eat') { takeBite(); return; }
       isDragging = true;
     });
 
-    window.addEventListener('pointerup', () => { isDragging = false; });
+    window.addEventListener('pointerup', () => {
+      if (draggedFruit && STEPS[stepIdx].key === 'lay') {
+        const wp = new THREE.Vector3();
+        draggedFruit.getWorldPosition(wp);
+        if (Math.abs(wp.x - (-0.65)) < 1.65 && Math.abs(wp.z) < 1.65) {
+          draggedFruit.userData.placed = true;
+          fruitTrayPlate.remove(draggedFruit);
+          const f = createWholeFruit(draggedFruit.userData.type, 0.78);
+          const spots = [[-0.58, 0.66, -0.35], [0.58, 0.66, 0.35], [0, 0.72, 0]];
+          f.position.set(...spots[placedCount]);
+          fruitsHolder.add(f);
+          placedCount++;
+          if (placedCount === 3) setTimeout(() => goStep(stepIdx + 1), 300);
+        } else {
+          draggedFruit.position.set(...draggedFruit.userData.home);
+        }
+      }
+      draggedFruit = null; isDragging = false;
+    });
+
     window.addEventListener('pointermove', e => {
-      if (!isDragging) return;
-      updatePointer(e);
+      setRay(e);
       const pt = new THREE.Vector3();
-      if (!raycaster.ray.intersectPlane(groundPlane, pt)) return;
+      if (!raycaster.ray.intersectPlane(plane, pt)) return;
       const key = STEPS[stepIdx].key;
 
+      if (draggedFruit && key === 'lay') {
+        const local = fruitTrayPlate.worldToLocal(pt.clone());
+        draggedFruit.position.set(local.x, 0.65, local.z);
+        return;
+      }
+      if (!isDragging) return;
+
       if (key === 'whip') {
-        mixerGroup.position.set(THREE.MathUtils.clamp(pt.x, -1.2, 1.2), 1.55, THREE.MathUtils.clamp(pt.z, -1.2, 1.2));
-        advanceProgress(2.6);
-      } else if (key === 'pipe1' || key === 'cover') {
-        bagGroup.position.set(THREE.MathUtils.clamp(pt.x, -1.2, 1.2), key === 'pipe1' ? 1.05 : 1.45, THREE.MathUtils.clamp(pt.z, -1.2, 1.2));
-        advanceProgress(3.0);
-      } else if (key === 'slice' || key === 'trim' || key === 'cut') {
-        knifeGroup.position.set(THREE.MathUtils.clamp(pt.x, -1.4, 1.4), 0.95, THREE.MathUtils.clamp(pt.z, -1.4, 1.4));
+        whiskGroup.position.set(THREE.MathUtils.clamp(pt.x, -1.1, 1.1), 1.05, THREE.MathUtils.clamp(pt.z, -1.1, 1.1));
         advanceProgress(3.2);
+      } else if (key === 'pipe1' || key === 'cover') {
+        bagGroup.position.set(THREE.MathUtils.clamp(pt.x + 0.65, -1.1, 1.1) - 0.65, key === 'pipe1' ? 1.05 : 1.35, THREE.MathUtils.clamp(pt.z, -1.1, 1.1));
+        advanceProgress(3.6);
+      } else if (key === 'slice' || key === 'trim' || key === 'cut') {
+        knifeGroup.position.set(THREE.MathUtils.clamp(pt.x, -2.0, 0.7), 0.85, THREE.MathUtils.clamp(pt.z, -1.3, 1.3));
+        advanceProgress(3.8);
       }
     });
 
     function takeBite() {
       if (bites >= 6) return;
       bites++;
-      const targetHalf = bites <= 3 ? halfMeshes[0] : halfMeshes[1];
+      const target = bites <= 3 ? halfMeshes[0] : halfMeshes[1];
       const stage = bites <= 3 ? bites : bites - 3;
-      if (stage === 3) targetHalf.visible = false;
-      else targetHalf.scale.setScalar(1 - stage * 0.28);
+      if (stage === 3) target.visible = false;
+      else target.scale.setScalar(1 - stage * 0.28);
       setHUD();
     }
 
@@ -558,21 +579,21 @@
       if (key === 'menu') { goStep(1); return; }
       if (key === 'eat') { takeBite(); return; }
       if (key === 'lay') {
-        plateFruits.forEach((obj, idx) => {
+        trayFruits.forEach(obj => {
           if (!obj.userData.placed) {
-            obj.userData.placed = true; obj.visible = false;
-            const f = createFruitMesh(obj.userData.type, 0.72);
-            const spots = [[-0.62, 0.78, -0.35], [0.62, 0.78, 0.35], [0, 0.86, 0]];
+            obj.userData.placed = true; fruitTrayPlate.remove(obj);
+            const f = createWholeFruit(obj.userData.type, 0.78);
+            const spots = [[-0.58, 0.66, -0.35], [0.58, 0.66, 0.35], [0, 0.72, 0]];
             f.position.set(...spots[placedCount]); fruitsHolder.add(f); placedCount++;
           }
         });
-        setTimeout(() => goStep(stepIdx + 1), 350);
+        setTimeout(() => goStep(stepIdx + 1), 300);
         return;
       }
       autoTimer = setInterval(() => {
-        advanceProgress(8);
+        advanceProgress(10);
         if (progress >= 100) clearInterval(autoTimer);
-      }, 60);
+      }, 55);
     };
 
     window.addEventListener('resize', () => {
@@ -585,10 +606,9 @@
     function animate() {
       requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
-      if (mixerGroup.visible) {
-        beaterL.rotation.z = t * 26;
-        beaterR.rotation.z = -t * 26;
-      }
+      boardGroup.position.y += (targetBoardY - boardGroup.position.y) * 0.1;
+      servingPlate.position.z += (targetPlateZ - servingPlate.position.z) * 0.1;
+      if (whiskGroup.visible) whiskGroup.rotation.y = t * 14;
       renderer.render(scene, camera);
     }
     setHUD();
