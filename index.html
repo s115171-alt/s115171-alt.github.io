@@ -74,6 +74,10 @@
       border-radius: 999px;
       font-size: 13px;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
     }
 
     .stage {
@@ -103,12 +107,17 @@
     .choice {
       border: 1.5px solid var(--line);
       border-radius: 16px;
-      padding: 16px 10px;
+      padding: 14px 10px;
       background: #FAF8F4;
       cursor: pointer;
       font-size: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
     }
-    .choice span { display: block; font-size: 28px; margin-bottom: 6px; }
+    .choice .preview-row { display: flex; align-items: center; justify-content: center; gap: 2px; height: 34px; }
+    .choice img { width: 32px; height: 32px; object-fit: contain; }
     .choice.selected { border-color: var(--accent); background: #FFF5F6; }
 
     .btn-primary {
@@ -187,10 +196,21 @@
 
     .fruit-slot {
       position: absolute;
-      font-size: 38px;
+      width: 54px;
+      height: 54px;
       transform: translate(-50%, -50%);
+      object-fit: contain;
+      filter: drop-shadow(0 3px 5px rgba(74, 63, 55, 0.18));
       cursor: pointer;
       user-select: none;
+      z-index: 3;
+    }
+
+    .fruit-tray img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+      pointer-events: none;
     }
 
     /* Draggable tools */
@@ -215,6 +235,7 @@
       background: repeating-linear-gradient(to bottom, var(--ink) 0 8px, transparent 8px 14px);
       opacity: 0.35;
       pointer-events: none;
+      z-index: 5;
     }
 
     /* Cross section & bites */
@@ -241,13 +262,19 @@
     .sando-half .mini-fruits {
       position: absolute;
       top: 56px;
-      left: -42px;
-      width: 84px;
+      left: -46px;
+      width: 92px;
       display: flex;
       justify-content: center;
+      align-items: center;
       gap: 4px;
       z-index: 2;
-      font-size: 24px;
+    }
+    .sando-half .mini-fruits img {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 3px rgba(74, 63, 55, 0.16));
     }
     .bite-1 { transform: scale(0.75) rotate(-6deg); }
     .bite-2 { transform: scale(0.4) rotate(8deg); }
@@ -281,9 +308,18 @@
           <h2>Fruit sando</h2>
           <p>Whip cream, pipe over milk bread, layer fruit, trim crusts, and cut in half.</p>
           <div class="choices">
-            <button class="choice selected" data-preset="strawberry"><span>🍓</span>Strawberry</button>
-            <button class="choice" data-preset="mixed"><span>🍓🥝🥭</span>Mixed</button>
-            <button class="choice" data-preset="mango"><span>🥭</span>Mango</button>
+            <button class="choice selected" data-preset="strawberry">
+              <div class="preview-row" data-preview="strawberry"></div>
+              Strawberry
+            </button>
+            <button class="choice" data-preset="mixed">
+              <div class="preview-row" data-preview="mixed"></div>
+              Mixed
+            </button>
+            <button class="choice" data-preset="mango">
+              <div class="preview-row" data-preview="mango"></div>
+              Mango
+            </button>
           </div>
           <button class="btn-primary" id="btnCook">Cook it</button>
         </div>
@@ -299,7 +335,7 @@
         <div class="footer-hint">Drag across the bowl until fluffy</div>
       </div>
 
-      <!-- 2: Board steps (slice, pipe, lay, cover, trim, cut) -->
+      <!-- 2: Board steps -->
       <div class="screen" id="screen-board">
         <div class="board" id="board">
           <div class="cut-line" id="cutLine" style="display:none;"></div>
@@ -324,10 +360,23 @@
   </div>
 
   <script>
+    // 對應 ./images/ 裡的去背水果切片檔名
+    const FRUIT_IMAGES = {
+      strawberry: './images/strawberry.png',
+      kiwi: './images/kiwi.png',
+      mango: './images/mango.png'
+    };
+
+    const FRUIT_LABELS = {
+      strawberry: '草莓',
+      kiwi: '奇異果',
+      mango: '芒果'
+    };
+
     const PRESETS = {
-      strawberry: ['🍓', '🍓', '🍓'],
-      mixed: ['🍓', '🥝', '🥭'],
-      mango: ['🥭', '🥭', '🥭']
+      strawberry: ['strawberry', 'strawberry', 'strawberry'],
+      mixed: ['strawberry', 'kiwi', 'mango'],
+      mango: ['mango', 'mango', 'mango']
     };
 
     const STEPS = [
@@ -350,6 +399,28 @@
     let toolProgress = 0;
 
     const $ = id => document.getElementById(id);
+
+    function createFruitImg(key, className = '') {
+      const img = document.createElement('img');
+      img.src = FRUIT_IMAGES[key];
+      img.alt = FRUIT_LABELS[key] || key;
+      if (className) img.className = className;
+      img.onerror = () => {
+        const span = document.createElement('span');
+        span.textContent = FRUIT_LABELS[key] || key;
+        span.style.fontSize = '12px';
+        img.replaceWith(span);
+      };
+      return img;
+    }
+
+    function renderMenuPreviews() {
+      document.querySelectorAll('.preview-row').forEach(row => {
+        const list = PRESETS[row.dataset.preview] || [];
+        row.innerHTML = '';
+        list.forEach(key => row.appendChild(createFruitImg(key)));
+      });
+    }
 
     function setStep(i) {
       stepIdx = i;
@@ -387,7 +458,7 @@
         cream.classList.add('show');
         tool.style.display = 'none';
         renderFruitTray();
-        hint.textContent = 'Tap all 3 fruit icons to arrange them';
+        hint.textContent = 'Tap all 3 fruit slices to arrange them';
       } else if (key === 'cover') {
         tool.textContent = '🧁 Drag to cover';
         hint.textContent = 'Drag across to seal with cream & top bread';
@@ -411,21 +482,19 @@
       const tray = document.createElement('div');
       tray.className = 'fruit-tray';
       tray.style.cssText = 'position:absolute;bottom:48px;display:flex;gap:14px;';
-      PRESETS[preset].forEach((emoji, idx) => {
+      PRESETS[preset].forEach(key => {
         const btn = document.createElement('button');
-        btn.textContent = emoji;
         btn.className = 'btn-ghost';
-        btn.style.fontSize = '24px';
+        btn.style.padding = '6px 12px';
+        btn.appendChild(createFruitImg(key));
         btn.onclick = () => {
           if (placedFruits.length >= 3) return;
-          const coords = [{ x: 42, y: 88 }, { x: 128, y: 88 }, { x: 85, y: 48 }][placedFruits.length];
-          const el = document.createElement('div');
-          el.className = 'fruit-slot';
-          el.textContent = emoji;
+          const coords = [{ x: 44, y: 92 }, { x: 126, y: 92 }, { x: 85, y: 48 }][placedFruits.length];
+          const el = createFruitImg(key, 'fruit-slot');
           el.style.left = coords.x + 'px';
           el.style.top = coords.y + 'px';
           $('bread').appendChild(el);
-          placedFruits.push(emoji);
+          placedFruits.push(key);
           btn.disabled = true;
           if (placedFruits.length === 3) setTimeout(() => setStep(4), 350);
         };
@@ -440,8 +509,10 @@
       $('halfLeft').className = 'sando-half';
       $('halfRight').className = 'sando-half';
       const fruits = placedFruits.length ? placedFruits : PRESETS[preset];
-      $('miniLeft').textContent = fruits.slice(0, 2).join('');
-      $('miniRight').textContent = fruits.slice(1).join('');
+      $('miniLeft').innerHTML = '';
+      $('miniRight').innerHTML = '';
+      fruits.slice(0, 2).forEach(k => $('miniLeft').appendChild(createFruitImg(k)));
+      fruits.slice(1).forEach(k => $('miniRight').appendChild(createFruitImg(k)));
       $('eatHint').textContent = 'Tap to take a bite';
     }
 
@@ -464,7 +535,7 @@
       setStep(0);
     };
 
-    // Mixer drag
+    // Mixer & tool drag
     const mixer = $('mixerTool');
     let mixerDown = false;
     mixer.addEventListener('pointerdown', () => mixerDown = true);
@@ -510,6 +581,8 @@
         $('eatHint').textContent = 'All done! Tap Reset to make another.';
       }
     };
+
+    renderMenuPreviews();
   </script>
 </body>
 </html>
