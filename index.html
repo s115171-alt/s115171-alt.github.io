@@ -2,208 +2,514 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>奶呼呼水果三明治工房 | Creamy Fruit Sando Studio</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Fruit Sando Studio</title>
+  <style>
+    :root {
+      --bg: #F6F3EC;
+      --surface: #FFFFFF;
+      --ink: #4A3F37;
+      --muted: #8E8277;
+      --wood: #D7B48A;
+      --wood-dark: #B99265;
+      --cream: #FFFDF9;
+      --accent: #E89AA5;
+      --line: #E8E1D5;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      touch-action: none;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 780px;
+      aspect-ratio: 4 / 3;
+      min-height: 520px;
+      background: var(--surface);
+      border-radius: 24px;
+      border: 1px solid var(--line);
+      box-shadow: 0 20px 50px rgba(74, 63, 55, 0.08);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      padding: 18px 24px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #F1ECE3;
+      background: #FAF8F4;
+    }
+
+    .step-badge {
+      font-size: 13px;
+      color: var(--muted);
+      background: #EFECE6;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .step-title { font-size: 16px; font-weight: 600; }
+    .step-sub { font-size: 12px; color: var(--muted); }
+
+    .btn-ghost {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .stage {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+    }
+
+    .screen { display: none; width: 100%; height: 100%; position: relative; align-items: center; justify-content: center; flex-direction: column; }
+    .screen.active { display: flex; }
+
+    /* Menu */
+    .menu-card {
+      width: min(540px, 90%);
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 28px;
+      text-align: center;
+    }
+    .menu-card h2 { font-size: 22px; margin-bottom: 6px; }
+    .menu-card p { font-size: 13px; color: var(--muted); margin-bottom: 22px; }
+    .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 22px; }
+    .choice {
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+      padding: 16px 10px;
+      background: #FAF8F4;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .choice span { display: block; font-size: 28px; margin-bottom: 6px; }
+    .choice.selected { border-color: var(--accent); background: #FFF5F6; }
+
+    .btn-primary {
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 999px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    /* Board */
+    .board {
+      width: 440px;
+      max-width: 82%;
+      height: 270px;
+      background: linear-gradient(180deg, var(--wood), var(--wood-dark));
+      border-radius: 18px;
+      box-shadow: 0 12px 24px rgba(110, 82, 50, 0.16), inset 0 2px 0 rgba(255,255,255,0.35);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bowl {
+      width: 240px;
+      height: 150px;
+      background: linear-gradient(180deg, #EAE3DA, #CFC5B8);
+      border-radius: 0 0 120px 120px;
+      position: relative;
+      overflow: hidden;
+      border-top: 8px solid #DFD7CC;
+    }
+    .bowl-cream {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 35%;
+      background: var(--cream);
+      transition: height 0.15s ease, border-radius 0.2s ease;
+    }
+
+    .progress-wrap {
+      width: 220px;
+      height: 8px;
+      background: #E5DFD5;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 18px;
+    }
+    .progress-bar { height: 100%; width: 0%; background: var(--ink); transition: width 0.1s; }
+
+    /* Bread & sando */
+    .bread {
+      width: 170px;
+      height: 170px;
+      background: var(--cream);
+      border: 10px solid #DFA96B;
+      border-radius: 22px;
+      position: relative;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+      transition: all 0.25s ease;
+    }
+    .bread.trimmed { border-width: 0; border-radius: 6px; }
+    .cream-layer {
+      position: absolute;
+      inset: 0;
+      background: var(--cream);
+      opacity: 0;
+      border-radius: inherit;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+    .cream-layer.show { opacity: 1; }
+
+    .fruit-slot {
+      position: absolute;
+      font-size: 38px;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* Draggable tools */
+    .tool {
+      position: absolute;
+      padding: 10px 16px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+      font-size: 14px;
+      cursor: grab;
+      user-select: none;
+      z-index: 20;
+    }
+    .tool:active { cursor: grabbing; }
+
+    .cut-line {
+      position: absolute;
+      width: 4px;
+      height: 190px;
+      background: repeating-linear-gradient(to bottom, var(--ink) 0 8px, transparent 8px 14px);
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    /* Cross section & bites */
+    .halves { display: flex; gap: 24px; align-items: center; }
+    .sando-half {
+      width: 0;
+      height: 0;
+      border-left: 85px solid transparent;
+      border-right: 85px solid transparent;
+      border-bottom: 145px solid #DFA96B;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+    .sando-half::after {
+      content: "";
+      position: absolute;
+      left: -73px;
+      top: 16px;
+      border-left: 73px solid transparent;
+      border-right: 73px solid transparent;
+      border-bottom: 122px solid var(--cream);
+    }
+    .sando-half .mini-fruits {
+      position: absolute;
+      top: 56px;
+      left: -42px;
+      width: 84px;
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      z-index: 2;
+      font-size: 24px;
+    }
+    .bite-1 { transform: scale(0.75) rotate(-6deg); }
+    .bite-2 { transform: scale(0.4) rotate(8deg); }
+    .bite-3 { opacity: 0; pointer-events: none; }
+
+    .footer-hint {
+      position: absolute;
+      bottom: 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+  </style>
 </head>
 <body>
-  <div class="bg-decor decor-1"></div>
-  <div class="bg-decor decor-2"></div>
-  <div class="bg-decor decor-3"></div>
-
-  <header class="app-header">
-    <div class="badge">☁️ 療癒系手作烘焙坊</div>
-    <h1>奶呼呼水果三明治工房</h1>
-    <p class="subtitle">選一塊鬆軟吐司、抹上厚厚的雲朵鮮奶油，排入甜滋滋的當季水果吧！</p>
-  </header>
-
-  <main class="studio-container">
-    <section class="panel pantry-panel" aria-label="食材區">
-      <div class="panel-header">
-        <h2>🧁 1. 挑選美味食材</h2>
-        <span class="hint">點擊加入三明治</span>
+  <div class="app">
+    <div class="topbar">
+      <div>
+        <div class="step-title" id="stepTitle">The menu</div>
+        <div class="step-sub" id="stepSub">Pick your fruit sando</div>
       </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="step-badge" id="stepBadge">0 / 7</span>
+        <button class="btn-ghost" id="btnReset">Reset</button>
+      </div>
+    </div>
 
-      <div class="category-group">
-        <h3>🍞 鬆軟吐司（基底與蓋子）</h3>
-        <div class="option-grid" id="bread-options">
-          <button class="item-card active" data-type="bread" data-value="milk" data-name="生吐司原味">
-            <span class="swatch bread-milk"></span>
-            <span class="item-title">生吐司原味</span>
-            <span class="item-desc">奶香濃郁</span>
-          </button>
-          <button class="item-card" data-type="bread" data-value="brioche" data-name="奶油布里歐">
-            <span class="swatch bread-brioche"></span>
-            <span class="item-title">奶油布里歐</span>
-            <span class="item-desc">金黃蛋香</span>
-          </button>
-          <button class="item-card" data-type="bread" data-value="matcha" data-name="宇治抹茶吐司">
-            <span class="swatch bread-matcha"></span>
-            <span class="item-title">宇治抹茶吐司</span>
-            <span class="item-desc">微苦回甘</span>
-          </button>
-          <button class="item-card" data-type="bread" data-value="cocoa" data-name="可可生吐司">
-            <span class="swatch bread-cocoa"></span>
-            <span class="item-title">可可生吐司</span>
-            <span class="item-desc">醇厚微甜</span>
-          </button>
+    <div class="stage" id="stage">
+      <!-- 0: Menu -->
+      <div class="screen active" id="screen-menu">
+        <div class="menu-card">
+          <h2>Fruit sando</h2>
+          <p>Whip cream, pipe over milk bread, layer fruit, trim crusts, and cut in half.</p>
+          <div class="choices">
+            <button class="choice selected" data-preset="strawberry"><span>🍓</span>Strawberry</button>
+            <button class="choice" data-preset="mixed"><span>🍓🥝🥭</span>Mixed</button>
+            <button class="choice" data-preset="mango"><span>🥭</span>Mango</button>
+          </div>
+          <button class="btn-primary" id="btnCook">Cook it</button>
         </div>
       </div>
 
-      <div class="category-group">
-        <h3>🍦 雲朵鮮奶油</h3>
-        <div class="option-grid" id="cream-options">
-          <button class="item-card active" data-type="cream" data-value="vanilla" data-name="北海道香草鮮奶油">
-            <span class="swatch cream-vanilla"></span>
-            <span class="item-title">香草鮮奶油</span>
-            <span class="item-desc">經典綿密</span>
-          </button>
-          <button class="item-card" data-type="cream" data-value="strawberry" data-name="粉紅草莓卡士達">
-            <span class="swatch cream-strawberry"></span>
-            <span class="item-title">草莓卡士達</span>
-            <span class="item-desc">酸甜粉嫩</span>
-          </button>
-          <button class="item-card" data-type="cream" data-value="custard" data-name="濃郁布丁卡士達">
-            <span class="swatch cream-custard"></span>
-            <span class="item-title">布丁卡士達</span>
-            <span class="item-desc">香滑蛋奶</span>
-          </button>
-          <button class="item-card" data-type="cream" data-value="matcha" data-name="靜岡抹茶奶霜">
-            <span class="swatch cream-matcha"></span>
-            <span class="item-title">抹茶奶霜</span>
-            <span class="item-desc">清新茶韻</span>
-          </button>
+      <!-- 1: Whip -->
+      <div class="screen" id="screen-whip">
+        <div class="bowl">
+          <div class="bowl-cream" id="bowlCream"></div>
         </div>
+        <div class="progress-wrap"><div class="progress-bar" id="whipBar"></div></div>
+        <div class="tool" id="mixerTool" style="top: 26%; right: 22%;">🔌 Drag mixer</div>
+        <div class="footer-hint">Drag across the bowl until fluffy</div>
       </div>
 
-      <div class="category-group">
-        <h3>🍓 新鮮水果（最多可放 5 個）</h3>
-        <div class="fruit-grid" id="fruit-options">
-          <button class="fruit-btn" data-fruit="strawberry" data-name="大湖草莓" data-emoji="🍓">
-            <span class="fruit-icon">🍓</span><span>大湖草莓</span>
-          </button>
-          <button class="fruit-btn" data-fruit="kiwi" data-name="綠奇異果" data-emoji="🥝">
-            <span class="fruit-icon">🥝</span><span>綠奇異果</span>
-          </button>
-          <button class="fruit-btn" data-fruit="mango" data-name="愛文芒果" data-emoji="🥭">
-            <span class="fruit-icon">🥭</span><span>愛文芒果</span>
-          </button>
-          <button class="fruit-btn" data-fruit="orange" data-name="砂糖橘子" data-emoji="🍊">
-            <span class="fruit-icon">🍊</span><span>砂糖橘子</span>
-          </button>
-          <button class="fruit-btn" data-fruit="grape" data-name="麝香綠葡萄" data-emoji="🍇">
-            <span class="fruit-icon">🍇</span><span>麝香葡萄</span>
-          </button>
-          <button class="fruit-btn" data-fruit="banana" data-name="焦糖香蕉" data-emoji="🍌">
-            <span class="fruit-icon">🍌</span><span>甜熟香蕉</span>
-          </button>
-          <button class="fruit-btn" data-fruit="peach" data-name="水蜜桃" data-emoji="🍑">
-            <span class="fruit-icon">🍑</span><span>粉嫩水蜜桃</span>
-          </button>
-          <button class="fruit-btn" data-fruit="blueberry" data-name="野生藍莓" data-emoji="🫐">
-            <span class="fruit-icon">🫐</span><span>野生藍莓</span>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <section class="panel stage-panel" aria-label="三明治製作台">
-      <div class="stage-top-bar">
-        <div class="step-pills">
-          <span class="step-pill active" id="pill-build">① 疊疊樂組裝</span>
-          <span class="step-pill" id="pill-cut">② 切開看橫切面</span>
-        </div>
-        <div class="quick-actions">
-          <button class="btn-soft" id="btn-random">🎲 隨機配方</button>
-          <button class="btn-soft" id="btn-reset">🔄 重置</button>
-        </div>
-      </div>
-
-      <div class="canvas-area" id="canvas-area">
-        <div class="assembly-view" id="assembly-view">
-          <div class="plate">
-            <div class="sandwich-stack" id="sandwich-stack">
-              <div class="toast-slice top-toast hidden" id="top-toast">
-                <div class="toast-crust"></div>
-                <div class="toast-crumb"></div>
-              </div>
-              <div class="cream-layer top-cream hidden" id="top-cream"></div>
-              <div class="fruit-layer" id="fruit-layer">
-                <div class="empty-prompt" id="empty-prompt">
-                  點擊左側水果放進鮮奶油裡吧 ✨<br/>
-                  <small>（點擊已放入的水果可以單獨拿掉喔）</small>
-                </div>
-              </div>
-              <div class="cream-layer bottom-cream" id="bottom-cream"></div>
-              <div class="toast-slice bottom-toast" id="bottom-toast">
-                <div class="toast-crust"></div>
-                <div class="toast-crumb"></div>
-              </div>
-            </div>
+      <!-- 2: Board steps (slice, pipe, lay, cover, trim, cut) -->
+      <div class="screen" id="screen-board">
+        <div class="board" id="board">
+          <div class="cut-line" id="cutLine" style="display:none;"></div>
+          <div class="bread" id="bread">
+            <div class="cream-layer" id="creamLayer"></div>
           </div>
         </div>
+        <div class="tool" id="actionTool" style="bottom: 54px; right: 34px;">🔪 Drag</div>
+        <div class="footer-hint" id="boardHint"></div>
+      </div>
 
-        <div class="cross-section-view hidden" id="cross-section-view">
-          <div class="sparkle s1">✨</div>
-          <div class="sparkle s2">🌸</div>
-          <div class="sparkle s3">✨</div>
-          <div id="sando-svg-container"></div>
-          <div class="sando-name-tag" id="sando-name-tag">草莓雲朵生吐司三明治</div>
+      <!-- 3: Eat -->
+      <div class="screen" id="screen-eat">
+        <div class="halves">
+          <div class="sando-half" id="halfLeft"><div class="mini-fruits" id="miniLeft"></div></div>
+          <div class="sando-half" id="halfRight"><div class="mini-fruits" id="miniRight"></div></div>
         </div>
+        <button class="btn-primary" id="btnBite" style="margin-top: 24px;">Have a bite</button>
+        <div class="footer-hint" id="eatHint">Tap to take a bite</div>
       </div>
+    </div>
+  </div>
 
-      <div class="stage-controls">
-        <button class="btn-primary" id="btn-toggle-top">🍞 蓋上頂部吐司</button>
-        <button class="btn-accent" id="btn-cut" disabled>🔪 切開看橫切面！</button>
-      </div>
-    </section>
+  <script>
+    const PRESETS = {
+      strawberry: ['🍓', '🍓', '🍓'],
+      mixed: ['🍓', '🥝', '🥭'],
+      mango: ['🥭', '🥭', '🥭']
+    };
 
-    <section class="panel recipe-panel" aria-label="食譜小卡">
-      <div class="panel-header">
-        <h2>📋 2. 專屬食譜小卡</h2>
-      </div>
+    const STEPS = [
+      { key: 'menu', title: 'The menu', sub: 'Pick your fruit sando', badge: 'Menu' },
+      { key: 'whip', title: 'Whip the cream', sub: 'Drag mixer in the bowl', badge: '1 / 6' },
+      { key: 'pipe1', title: 'Pipe the cream', sub: 'Drag piping bag over bread', badge: '2 / 6' },
+      { key: 'lay', title: 'Lay the fruit', sub: 'Tap or drag fruit onto cream', badge: '3 / 6' },
+      { key: 'cover', title: 'Cover the fruit', sub: 'Drag piping bag to seal', badge: '4 / 6' },
+      { key: 'trim', title: 'Cut off the crusts', sub: 'Drag knife across to trim', badge: '5 / 6' },
+      { key: 'cut', title: 'Cut it in half', sub: 'Drag knife down the center', badge: '6 / 6' },
+      { key: 'eat', title: 'Have a bite', sub: 'Tap halves until finished', badge: 'Done' }
+    ];
 
-      <div class="recipe-card" id="recipe-card">
-        <div class="tape"></div>
-        <div class="recipe-title-edit">
-          <label for="custom-title">為你的三明治取個名字：</label>
-          <input type="text" id="custom-title" value="初戀草莓雲朵三明治" maxlength="18" />
-        </div>
+    let stepIdx = 0;
+    let preset = 'strawberry';
+    let whipProgress = 0;
+    let placedFruits = [];
+    let bites = 0;
+    let dragging = false;
+    let toolProgress = 0;
 
-        <ul class="ingredient-summary" id="ingredient-summary">
-          <li><span>🍞 吐司基底：</span><strong id="summary-bread">生吐司原味</strong></li>
-          <li><span>🍦 抹醬夾心：</span><strong id="summary-cream">北海道香草鮮奶油</strong></li>
-          <li><span>🍓 水果配置：</span><strong id="summary-fruits">尚未放入水果</strong></li>
-        </ul>
+    const $ = id => document.getElementById(id);
 
-        <div class="cute-meter">
-          <div class="meter-label">
-            <span>奶呼呼治癒指數</span>
-            <span id="healing-score">85%</span>
-          </div>
-          <div class="meter-bar">
-            <div class="meter-fill" id="meter-fill" style="width: 85%;"></div>
-          </div>
-        </div>
+    function setStep(i) {
+      stepIdx = i;
+      const s = STEPS[i];
+      $('stepTitle').textContent = s.title;
+      $('stepSub').textContent = s.sub;
+      $('stepBadge').textContent = s.badge;
 
-        <p class="chef-note" id="chef-note">
-          💡 小提示：放入 3～5 顆不同顏色的水果，切開時的斷面會像花朵一樣漂亮喔！
-        </p>
-      </div>
+      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+      if (s.key === 'menu') $('screen-menu').classList.add('active');
+      else if (s.key === 'whip') $('screen-whip').classList.add('active');
+      else if (s.key === 'eat') setupEat();
+      else setupBoardStep(s.key);
+    }
 
-      <button class="btn-save" id="btn-download">📸 下載可愛橫切面明信片</button>
-      <p class="save-hint">（會自動將你的三明治繪製成 PNG 圖片下載）</p>
-    </section>
-  </main>
+    function setupBoardStep(key) {
+      $('screen-board').classList.add('active');
+      toolProgress = 0;
+      const bread = $('bread');
+      const cream = $('creamLayer');
+      const tool = $('actionTool');
+      const cutLine = $('cutLine');
+      const hint = $('boardHint');
 
-  <footer class="app-footer">
-    <p>Made with 🥛 & 🍓 | 奶呼呼水果三明治工房 Creamy Fruit Sando Studio</p>
-  </footer>
+      cutLine.style.display = 'none';
+      tool.style.display = 'block';
 
-  <canvas id="export-canvas" width="800" height="640" style="display:none;"></canvas>
-  <script src="script.js"></script>
+      if (key === 'pipe1') {
+        bread.classList.remove('trimmed');
+        cream.classList.remove('show');
+        clearFruits();
+        tool.textContent = '🧁 Drag to pipe';
+        hint.textContent = 'Drag across the bread to spread cream';
+      } else if (key === 'lay') {
+        cream.classList.add('show');
+        tool.style.display = 'none';
+        renderFruitTray();
+        hint.textContent = 'Tap all 3 fruit icons to arrange them';
+      } else if (key === 'cover') {
+        tool.textContent = '🧁 Drag to cover';
+        hint.textContent = 'Drag across to seal with cream & top bread';
+      } else if (key === 'trim') {
+        tool.textContent = '🔪 Drag to trim';
+        hint.textContent = 'Drag knife to trim the crusts';
+      } else if (key === 'cut') {
+        cutLine.style.display = 'block';
+        tool.textContent = '🔪 Drag to cut';
+        hint.textContent = 'Drag knife through the center';
+      }
+    }
+
+    function clearFruits() {
+      placedFruits = [];
+      document.querySelectorAll('.fruit-slot, .fruit-tray').forEach(e => e.remove());
+    }
+
+    function renderFruitTray() {
+      document.querySelectorAll('.fruit-tray').forEach(e => e.remove());
+      const tray = document.createElement('div');
+      tray.className = 'fruit-tray';
+      tray.style.cssText = 'position:absolute;bottom:48px;display:flex;gap:14px;';
+      PRESETS[preset].forEach((emoji, idx) => {
+        const btn = document.createElement('button');
+        btn.textContent = emoji;
+        btn.className = 'btn-ghost';
+        btn.style.fontSize = '24px';
+        btn.onclick = () => {
+          if (placedFruits.length >= 3) return;
+          const coords = [{ x: 42, y: 88 }, { x: 128, y: 88 }, { x: 85, y: 48 }][placedFruits.length];
+          const el = document.createElement('div');
+          el.className = 'fruit-slot';
+          el.textContent = emoji;
+          el.style.left = coords.x + 'px';
+          el.style.top = coords.y + 'px';
+          $('bread').appendChild(el);
+          placedFruits.push(emoji);
+          btn.disabled = true;
+          if (placedFruits.length === 3) setTimeout(() => setStep(4), 350);
+        };
+        tray.appendChild(btn);
+      });
+      $('stage').appendChild(tray);
+    }
+
+    function setupEat() {
+      $('screen-eat').classList.add('active');
+      bites = 0;
+      $('halfLeft').className = 'sando-half';
+      $('halfRight').className = 'sando-half';
+      const fruits = placedFruits.length ? placedFruits : PRESETS[preset];
+      $('miniLeft').textContent = fruits.slice(0, 2).join('');
+      $('miniRight').textContent = fruits.slice(1).join('');
+      $('eatHint').textContent = 'Tap to take a bite';
+    }
+
+    // Menu interactions
+    document.querySelectorAll('.choice').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.choice').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        preset = btn.dataset.preset;
+      };
+    });
+    $('btnCook').onclick = () => {
+      whipProgress = 0;
+      $('whipBar').style.width = '0%';
+      $('bowlCream').style.height = '35%';
+      setStep(1);
+    };
+    $('btnReset').onclick = () => {
+      clearFruits();
+      setStep(0);
+    };
+
+    // Mixer drag
+    const mixer = $('mixerTool');
+    let mixerDown = false;
+    mixer.addEventListener('pointerdown', () => mixerDown = true);
+    window.addEventListener('pointerup', () => { mixerDown = false; dragging = false; });
+    window.addEventListener('pointermove', e => {
+      if (mixerDown && STEPS[stepIdx].key === 'whip') {
+        const rect = $('stage').getBoundingClientRect();
+        mixer.style.left = (e.clientX - rect.left - 45) + 'px';
+        mixer.style.top = (e.clientY - rect.top - 20) + 'px';
+        whipProgress = Math.min(100, whipProgress + 2.4);
+        $('whipBar').style.width = whipProgress + '%';
+        $('bowlCream').style.height = (35 + whipProgress * 0.45) + '%';
+        if (whipProgress >= 100) {
+          mixerDown = false;
+          setTimeout(() => setStep(2), 250);
+        }
+      }
+      if (dragging && $('screen-board').classList.contains('active')) {
+        const rect = $('stage').getBoundingClientRect();
+        const tool = $('actionTool');
+        tool.style.left = (e.clientX - rect.left - 45) + 'px';
+        tool.style.top = (e.clientY - rect.top - 20) + 'px';
+        toolProgress = Math.min(100, toolProgress + 3.8);
+        if (toolProgress >= 100) {
+          dragging = false;
+          const key = STEPS[stepIdx].key;
+          if (key === 'pipe1') $('creamLayer').classList.add('show');
+          if (key === 'trim') $('bread').classList.add('trimmed');
+          setTimeout(() => setStep(stepIdx + 1), 220);
+        }
+      }
+    });
+
+    $('actionTool').addEventListener('pointerdown', () => dragging = true);
+
+    $('btnBite').onclick = () => {
+      bites++;
+      if (bites === 1) $('halfLeft').classList.add('bite-1');
+      else if (bites === 2) { $('halfLeft').classList.add('bite-3'); $('halfRight').classList.add('bite-1'); }
+      else if (bites === 3) $('halfRight').classList.add('bite-2');
+      else {
+        $('halfRight').classList.add('bite-3');
+        $('eatHint').textContent = 'All done! Tap Reset to make another.';
+      }
+    };
+  </script>
 </body>
 </html>
