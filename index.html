@@ -3,600 +3,596 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Fruit Sando Studio</title>
+  <title>Fruit Sando 3D</title>
   <style>
-    :root {
-      --bg: #F5F2EB;
-      --surface: #FFFFFF;
-      --ink: #4A3F37;
-      --muted: #8E8277;
-      --line: #E8E1D5;
-      --accent: #E38B98;
-    }
-
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #e9e4ee; font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; }
+    #canvas-wrap { position: fixed; inset: 0; touch-action: none; }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-    }
-
-    .app {
-      width: 100%;
-      max-width: 840px;
-      height: 600px;
-      background: var(--surface);
-      border-radius: 22px;
-      border: 1px solid var(--line);
-      box-shadow: 0 18px 45px rgba(74, 63, 55, 0.08);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .topbar {
-      padding: 14px 22px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid #EFEAE0;
-      background: #FAF8F4;
-      flex-shrink: 0;
-    }
-
-    .step-title { font-size: 16px; font-weight: 700; }
-    .step-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .step-badge { font-size: 12px; color: var(--muted); background: #ECE7DD; padding: 5px 11px; border-radius: 999px; }
-
-    .btn-ghost {
-      border: 1px solid var(--line);
-      background: #fff;
-      color: var(--ink);
-      padding: 6px 13px;
-      border-radius: 999px;
-      font-size: 13px;
-      cursor: pointer;
-    }
-
-    .stage {
-      flex: 1;
-      position: relative;
-      background: var(--bg);
-      overflow: hidden;
-      touch-action: none;
-    }
-
-    .screen {
-      display: none;
-      width: 100%;
-      height: 100%;
-      position: relative;
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
-    }
-    .screen.active { display: flex; }
-
-    /* Menu */
-    .menu-card {
-      width: min(540px, 92%);
-      background: #fff;
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      padding: 26px;
-      text-align: center;
-    }
-    .menu-card h2 { font-size: 22px; margin-bottom: 6px; }
-    .menu-card p { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
-    .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
-    .choice {
-      border: 1.5px solid var(--line);
-      border-radius: 16px;
-      padding: 14px 10px;
-      background: #FAF8F4;
-      cursor: pointer;
-      font-size: 14px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-    }
-    .choice.selected { border-color: var(--accent); background: #FFF5F6; }
-
-    .btn-primary {
-      background: var(--ink);
-      color: #fff;
-      border: none;
-      padding: 11px 26px;
-      border-radius: 999px;
-      font-size: 14px;
-      cursor: pointer;
-    }
-
-    /* Whip */
-    .bowl-wrap { position: relative; width: 280px; height: 185px; display: flex; align-items: center; justify-content: center; }
-    .bowl-svg { width: 100%; height: 100%; }
-    .meter-box { margin-top: 14px; display: flex; align-items: center; gap: 12px; }
-    .progress-wrap { width: 230px; height: 9px; background: #E3DDD2; border-radius: 999px; overflow: hidden; }
-    .progress-bar { height: 100%; width: 0%; background: var(--accent); transition: width 0.08s linear; }
-
-    /* Board */
-    .board {
-      width: 540px;
-      max-width: 90%;
-      height: 330px;
-      background: linear-gradient(180deg, #E2C39B, #C7A174);
+    .hud-top {
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+      width: min(640px, 92vw);
+      background: rgba(255, 252, 248, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(90, 72, 60, 0.12);
       border-radius: 18px;
-      box-shadow: 0 14px 28px rgba(105, 78, 48, 0.16), inset 0 2px 0 rgba(255,255,255,0.35);
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: crosshair;
+      padding: 12px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      box-shadow: 0 10px 30px rgba(45, 34, 48, 0.08);
+      z-index: 10;
     }
+    .hud-title { font-size: 15px; font-weight: 700; color: #3f332c; }
+    .hud-sub { font-size: 12px; color: #7e7066; margin-top: 2px; }
+    .hud-actions { display: flex; gap: 8px; }
+    .btn {
+      border: 1px solid rgba(63,51,44,0.16); background: #fff; color: #3f332c;
+      padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .btn.primary { background: #3f332c; color: #fff; border-color: #3f332c; }
 
-    .bread-box { width: 224px; height: 224px; position: relative; }
-    .bread-svg { width: 100%; height: 100%; overflow: visible; }
+    .menu-overlay {
+      position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: rgba(233, 228, 238, 0.55); backdrop-filter: blur(6px); z-index: 20;
+    }
+    .menu-overlay.hidden { display: none; }
+    .menu-card {
+      width: min(520px, 92vw); background: #fffaf5; border-radius: 24px; padding: 26px;
+      border: 1px solid rgba(63,51,44,0.12); box-shadow: 0 24px 60px rgba(40,30,45,0.16); text-align: center;
+    }
+    .menu-card h1 { font-size: 22px; color: #3f332c; }
+    .menu-card p { font-size: 13px; color: #7e7066; margin: 6px 0 18px; }
+    .presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+    .preset {
+      border: 1.5px solid #e6ddd2; background: #fff; border-radius: 16px; padding: 14px 8px;
+      cursor: pointer; color: #3f332c; font-size: 13px; font-weight: 600;
+    }
+    .preset.active { border-color: #e28b9c; background: #fff3f5; }
 
-    .tool-pill {
-      position: absolute;
-      top: 14px;
-      right: 16px;
-      background: rgba(255,255,255,0.94);
-      border: 1px solid var(--line);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      color: var(--ink);
-      pointer-events: none;
+    .bottom-bar {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 10px; align-items: center; z-index: 10;
     }
-
-    .fruit-tray { margin-top: 14px; display: flex; gap: 12px; }
-    .fruit-pick {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 14px;
-      border-radius: 999px;
-      border: 1.5px solid var(--line);
-      background: #fff;
-      cursor: pointer;
-      font-size: 13px;
-      color: var(--ink);
+    .progress-pill {
+      background: rgba(255,252,248,0.92); border: 1px solid rgba(63,51,44,0.12);
+      border-radius: 999px; padding: 6px 14px; font-size: 12px; color: #3f332c;
+      display: flex; align-items: center; gap: 10px;
     }
-    .fruit-pick:disabled { opacity: 0.35; cursor: default; }
-
-    .hint-bar { position: absolute; bottom: 12px; font-size: 12px; color: var(--muted); }
-
-    /* Eat */
-    .plate-scene {
-      width: 560px;
-      max-width: 92%;
-      height: 310px;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .halves-row {
-      display: flex;
-      gap: 32px;
-      align-items: flex-end;
-      z-index: 2;
-    }
-    .wedge-btn {
-      background: none;
-      border: none;
-      width: 175px;
-      height: 205px;
-      cursor: pointer;
-      transition: transform 0.25s ease, opacity 0.25s ease;
-    }
-    .wedge-btn:hover { transform: translateY(-5px); }
-    .wedge-btn.gone { opacity: 0; pointer-events: none; transform: scale(0.8); }
+    .bar-track { width: 140px; height: 7px; background: #e8e0d5; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; width: 0%; background: #e28b9c; transition: width 0.08s linear; }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="topbar">
-      <div>
-        <div class="step-title" id="stepTitle">The menu</div>
-        <div class="step-sub" id="stepSub">Pick your fruit sando</div>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <span class="step-badge" id="stepBadge">Menu</span>
-        <button class="btn-ghost" id="btnReset">Reset</button>
-      </div>
+  <div id="canvas-wrap"></div>
+
+  <div class="hud-top">
+    <div>
+      <div class="hud-title" id="stepTitle">The menu</div>
+      <div class="hud-sub" id="stepSub">Pick your fruit sando</div>
     </div>
-
-    <div class="stage" id="stage">
-      <!-- 0: Menu -->
-      <div class="screen active" id="screen-menu">
-        <div class="menu-card">
-          <h2>Fruit sando</h2>
-          <p>打發鮮奶油、抹醬、擺立體水果、封層、去邊、對切再一口口吃掉。</p>
-          <div class="choices">
-            <button class="choice selected" data-preset="strawberry">
-              <svg width="48" height="48" viewBox="-26 -26 52 52" id="menuIconStrawberry"></svg>
-              Strawberry
-            </button>
-            <button class="choice" data-preset="mixed">
-              <svg width="48" height="48" viewBox="-26 -26 52 52" id="menuIconMixed"></svg>
-              Mixed
-            </button>
-            <button class="choice" data-preset="mango">
-              <svg width="48" height="48" viewBox="-26 -26 52 52" id="menuIconMango"></svg>
-              Mango
-            </button>
-          </div>
-          <button class="btn-primary" id="btnCook">Cook it</button>
-        </div>
-      </div>
-
-      <!-- 1: Whip -->
-      <div class="screen" id="screen-whip">
-        <div class="bowl-wrap" id="bowlZone">
-          <svg class="bowl-svg" viewBox="0 0 280 185">
-            <defs>
-              <radialGradient id="creamDome" cx="38%" cy="32%" r="65%">
-                <stop offset="0%" stop-color="#FFFFFF"/>
-                <stop offset="72%" stop-color="#FAF5EC"/>
-                <stop offset="100%" stop-color="#E7DEC9"/>
-              </radialGradient>
-            </defs>
-            <ellipse cx="140" cy="162" rx="92" ry="12" fill="#000" opacity="0.08"/>
-            <path d="M22 48 Q140 182 258 48 Z" fill="#EAE4D9" stroke="#D1C7B7" stroke-width="3"/>
-            <path id="bowlCreamPath" d="M40 76 Q140 166 240 76 Q140 65 40 76 Z" fill="url(#creamDome)"/>
-            <ellipse cx="140" cy="48" rx="118" ry="15" fill="#F8F5EF" stroke="#D1C7B7" stroke-width="3"/>
-          </svg>
-        </div>
-        <div class="meter-box">
-          <div class="progress-wrap"><div class="progress-bar" id="whipBar"></div></div>
-          <span id="whipPct" style="font-size:12px;color:var(--muted);">0%</span>
-        </div>
-        <div class="hint-bar">在碗上按住滑鼠或觸控筆來回打發鮮奶油</div>
-      </div>
-
-      <!-- 2: Board -->
-      <div class="screen" id="screen-board">
-        <div class="board" id="board">
-          <div class="tool-pill" id="toolPill">刷動塗抹</div>
-          <div class="bread-box">
-            <svg class="bread-svg" id="breadSvg" viewBox="0 0 224 224">
-              <defs>
-                <linearGradient id="breadCrumb" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#FFFDF8"/>
-                  <stop offset="100%" stop-color="#F2E7D5"/>
-                </linearGradient>
-                <linearGradient id="creamSpread" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stop-color="#FFFFFF"/>
-                  <stop offset="100%" stop-color="#F3ECE0"/>
-                </linearGradient>
-              </defs>
-              <ellipse cx="112" cy="208" rx="92" ry="11" fill="#000" opacity="0.12"/>
-              <rect id="crustRect" x="14" y="14" width="196" height="196" rx="24" fill="#D59D5D"/>
-              <rect id="crumbRect" x="28" y="28" width="168" height="168" rx="15" fill="url(#breadCrumb)"/>
-              <rect id="creamRect" x="28" y="28" width="168" height="168" rx="15" fill="url(#creamSpread)" opacity="0"/>
-              <g id="fruitsGroup"></g>
-              <rect id="sealRect" x="28" y="28" width="168" height="168" rx="15" fill="#FFFFFF" opacity="0"/>
-              <line id="cutGuide" x1="28" y1="196" x2="196" y2="28" stroke="#4A3F37" stroke-width="3" stroke-dasharray="8 8" opacity="0"/>
-              <rect x="28" y="208" width="168" height="6" rx="3" fill="#E8DFD1"/>
-              <rect id="actionBar" x="28" y="208" width="0" height="6" rx="3" fill="#E38B98"/>
-            </svg>
-          </div>
-        </div>
-        <div class="fruit-tray" id="fruitTray" style="display:none;"></div>
-        <div class="hint-bar" id="boardHint"></div>
-      </div>
-
-      <!-- 3: Eat -->
-      <div class="screen" id="screen-eat">
-        <div class="plate-scene">
-          <svg style="position:absolute;bottom:14px;width:440px;height:110px;" viewBox="0 0 440 110">
-            <ellipse cx="220" cy="64" rx="195" ry="36" fill="#EFEAE0" stroke="#DDD4C5" stroke-width="3"/>
-            <ellipse cx="220" cy="60" rx="156" ry="25" fill="#FAF8F3"/>
-          </svg>
-          <div class="halves-row">
-            <button class="wedge-btn" id="halfLeft"></button>
-            <button class="wedge-btn" id="halfRight"></button>
-          </div>
-        </div>
-        <button class="btn-primary" id="btnBite" style="margin-top:8px;">Have a bite</button>
-        <div class="hint-bar" id="eatHint">點擊三明治或按鈕咬一口</div>
-      </div>
+    <div class="hud-actions">
+      <button class="btn" id="btnAuto">Do it for me</button>
+      <button class="btn" id="btnReset">Kitchen</button>
     </div>
   </div>
 
-  <script>
-    const PRESETS = {
-      strawberry: ['strawberry', 'strawberry', 'strawberry'],
-      mixed: ['strawberry', 'kiwi', 'mango'],
-      mango: ['mango', 'mango', 'mango']
-    };
+  <div class="menu-overlay" id="menuOverlay">
+    <div class="menu-card">
+      <h1>Fruit sando</h1>
+      <p>拖曳攪拌器、刀子與擠花袋完成每一步；水果會保留在切面中。</p>
+      <div class="presets">
+        <button class="preset active" data-preset="strawberry">Strawberry</button>
+        <button class="preset" data-preset="mixed">Mixed</button>
+        <button class="preset" data-preset="orange">Orange</button>
+      </div>
+      <button class="btn primary" id="btnCook" style="padding:11px 28px;font-size:14px;">Cook it</button>
+    </div>
+  </div>
+
+  <div class="bottom-bar" id="bottomBar">
+    <div class="progress-pill" id="progPill">
+      <span id="progLabel">Progress</span>
+      <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
+      <span id="progPct">0%</span>
+    </div>
+    <button class="btn primary" id="btnBite" style="display:none;">Have a bite</button>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
 
     const STEPS = [
-      { key: 'menu', title: 'The menu', sub: 'Pick your fruit sando', badge: 'Menu' },
-      { key: 'whip', title: 'Whip the cream', sub: 'Rub across the bowl', badge: '1 / 6' },
-      { key: 'pipe1', title: 'Pipe the cream', sub: 'Drag across bread to spread', badge: '2 / 6' },
-      { key: 'lay', title: 'Lay the fruit', sub: 'Tap 3 plump fruits to place', badge: '3 / 6' },
-      { key: 'cover', title: 'Cover the fruit', sub: 'Drag across to seal with cream', badge: '4 / 6' },
-      { key: 'trim', title: 'Cut off the crusts', sub: 'Drag across to trim crusts', badge: '5 / 6' },
-      { key: 'cut', title: 'Cut it in half', sub: 'Drag across to slice diagonally', badge: '6 / 6' },
-      { key: 'eat', title: 'Have a bite', sub: 'Tap until finished', badge: 'Done' }
+      { key: 'menu', title: 'The menu', sub: 'Pick your fruit sando' },
+      { key: 'whip', title: 'Whip the cream', sub: 'Drag the mixer across the bowl until firm peaks' },
+      { key: 'slice', title: 'Slice the bread', sub: 'Drag the knife across to cut a thick slice' },
+      { key: 'pipe1', title: 'Pipe the cream', sub: 'Drag the piping bag over the bread' },
+      { key: 'lay', title: 'Lay the fruit', sub: 'Click the 3 fruits on the plate to place them' },
+      { key: 'cover', title: 'Cover the fruit', sub: 'Drag the piping bag, then top bread seals it' },
+      { key: 'trim', title: 'Cut off the crusts', sub: 'Drag the knife to trim all 4 crusts' },
+      { key: 'cut', title: 'Cut it in half', sub: 'Drag the knife diagonally through the sando' },
+      { key: 'eat', title: 'Have a bite', sub: 'Tap the halves or button to eat' }
     ];
 
-    const $ = id => document.getElementById(id);
+    const PRESETS = {
+      strawberry: ['strawberry', 'strawberry', 'strawberry'],
+      mixed: ['orange', 'strawberry', 'kiwi'],
+      orange: ['orange', 'orange', 'orange']
+    };
+
+    const wrap = document.getElementById('canvas-wrap');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#e9e4ee');
+
+    const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 7.6, 8.6);
+    camera.lookAt(0, 0.4, 0);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    wrap.appendChild(renderer.domElement);
+
+    // Studio lighting matching video_1.mp4
+    scene.add(new THREE.AmbientLight('#fffaf5', 0.9));
+    const keyLight = new THREE.DirectionalLight('#fff5ea', 1.45);
+    keyLight.position.set(5, 11, 6);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.near = 1;
+    keyLight.shadow.camera.far = 28;
+    const d = 7;
+    keyLight.shadow.camera.left = -d; keyLight.shadow.camera.right = d;
+    keyLight.shadow.camera.top = d; keyLight.shadow.camera.bottom = -d;
+    keyLight.shadow.bias = -0.0005;
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight('#dce5ff', 0.45);
+    fillLight.position.set(-6, 5, -4);
+    scene.add(fillLight);
+
+    // Procedural textures
+    function makeWoodTexture() {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+      const g = c.getContext('2d');
+      g.fillStyle = '#cfa676'; g.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 120; i++) {
+        g.fillStyle = i % 2 ? 'rgba(130,86,42,0.08)' : 'rgba(255,232,196,0.07)';
+        g.fillRect(0, i * 4.3, 512, 2);
+      }
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+    }
+
+    function makeBreadTexture(isCrust) {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+      const g = c.getContext('2d');
+      g.fillStyle = isCrust ? '#d39e62' : '#fbf7ef'; g.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 900; i++) {
+        const x = Math.random() * 256, y = Math.random() * 256, r = Math.random() * 2.2 + 0.5;
+        g.fillStyle = isCrust ? 'rgba(95,58,24,0.14)' : 'rgba(195,175,148,0.18)';
+        g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      }
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+    }
+
+    const woodTex = makeWoodTexture();
+    const crumbTex = makeBreadTexture(false);
+    const crustTex = makeBreadTexture(true);
+
+    // Table & Board
+    const table = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ color: '#ebe6f0', roughness: 0.95 }));
+    table.rotation.x = -Math.PI / 2; table.position.y = -0.35; table.receiveShadow = true;
+    scene.add(table);
+
+    const boardGroup = new THREE.Group();
+    const boardMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(7.2, 0.36, 4.8),
+      new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.78 })
+    );
+    boardMesh.castShadow = true; boardMesh.receiveShadow = true;
+    boardGroup.add(boardMesh);
+    scene.add(boardGroup);
+
+    // Ceramic Plate (for fruit tray & eating)
+    const plateGroup = new THREE.Group();
+    const plateRim = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.75, 1.35, 0.16, 40),
+      new THREE.MeshStandardMaterial({ color: '#f7f4ee', roughness: 0.35 })
+    );
+    plateRim.castShadow = true; plateRim.receiveShadow = true;
+    plateGroup.add(plateRim);
+    plateGroup.position.set(0, -0.1, -1.65);
+    plateGroup.visible = false;
+    scene.add(plateGroup);
+
+    // Whip Bowl Scene Group
+    const bowlGroup = new THREE.Group();
+    const bowlMat = new THREE.MeshStandardMaterial({ color: '#e6ded6', roughness: 0.3, side: THREE.DoubleSide });
+    const bowlGeo = new THREE.LatheGeometry([
+      new THREE.Vector2(0.01, 0), new THREE.Vector2(1.1, 0.06), new THREE.Vector2(1.9, 0.55),
+      new THREE.Vector2(2.35, 1.45), new THREE.Vector2(2.45, 1.55), new THREE.Vector2(2.28, 1.55),
+      new THREE.Vector2(1.8, 0.68), new THREE.Vector2(0.01, 0.18)
+    ], 48);
+    const bowlMesh = new THREE.Mesh(bowlGeo, bowlMat);
+    bowlMesh.castShadow = true; bowlMesh.receiveShadow = true;
+    bowlGroup.add(bowlMesh);
+
+    const creamDome = new THREE.Mesh(
+      new THREE.SphereGeometry(1.75, 36, 20, 0, Math.PI * 2, 0, Math.PI * 0.55),
+      new THREE.MeshStandardMaterial({ color: '#fffdf9', roughness: 0.55 })
+    );
+    creamDome.scale.set(1.15, 0.28, 1.15);
+    creamDome.position.y = 0.85;
+    bowlGroup.add(creamDome);
+    bowlGroup.position.y = -0.25;
+    bowlGroup.visible = false;
+    scene.add(bowlGroup);
+
+    // Tools: Mixer, Knife, Piping Bag
+    const mixerGroup = new THREE.Group();
+    const mixerBody = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.85, 1.55), new THREE.MeshStandardMaterial({ color: '#e6dcd5', roughness: 0.45 }));
+    mixerBody.castShadow = true; mixerGroup.add(mixerBody);
+    const beaterL = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.035, 10, 20), new THREE.MeshStandardMaterial({ color: '#cfd4da', metalness: 0.7, roughness: 0.25 }));
+    beaterL.position.set(-0.2, -0.62, 0.25); beaterL.rotation.x = Math.PI / 2;
+    const beaterR = beaterL.clone(); beaterR.position.x = 0.2;
+    mixerGroup.add(beaterL, beaterR);
+    mixerGroup.visible = false;
+    scene.add(mixerGroup);
+
+    const knifeGroup = new THREE.Group();
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.52, 2.7), new THREE.MeshStandardMaterial({ color: '#d7dce2', metalness: 0.75, roughness: 0.22 }));
+    blade.castShadow = true;
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 1.15, 20), new THREE.MeshStandardMaterial({ color: '#f3ede6', roughness: 0.4 }));
+    handle.rotation.x = Math.PI / 2; handle.position.z = -1.85;
+    knifeGroup.add(blade, handle);
+    knifeGroup.visible = false;
+    scene.add(knifeGroup);
+
+    const bagGroup = new THREE.Group();
+    const bagCone = new THREE.Mesh(new THREE.ConeGeometry(0.65, 1.75, 28, 1, true), new THREE.MeshStandardMaterial({ color: '#f8f5f0', roughness: 0.65, side: THREE.DoubleSide }));
+    bagCone.rotation.x = Math.PI; bagCone.position.y = 0.9; bagCone.castShadow = true;
+    const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.14, 0.32, 18), new THREE.MeshStandardMaterial({ color: '#c8cdd3', metalness: 0.7, roughness: 0.25 }));
+    tip.position.y = -0.12;
+    bagGroup.add(bagCone, tip);
+    bagGroup.visible = false;
+    scene.add(bagGroup);
+
+    // 3D Fruit builders (plump, sculpted)
+    function createFruitMesh(type, scale = 1) {
+      const g = new THREE.Group();
+      if (type === 'strawberry') {
+        const pts = [
+          new THREE.Vector2(0.01, -0.45), new THREE.Vector2(0.24, -0.35),
+          new THREE.Vector2(0.42, 0.02), new THREE.Vector2(0.32, 0.36), new THREE.Vector2(0.01, 0.48)
+        ];
+        const berry = new THREE.Mesh(new THREE.LatheGeometry(pts, 24), new THREE.MeshStandardMaterial({ color: '#e6556b', roughness: 0.38 }));
+        berry.castShadow = true; g.add(berry);
+        const cap = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.16, 7), new THREE.MeshStandardMaterial({ color: '#6cb36c', roughness: 0.65 }));
+        cap.position.y = 0.46; g.add(cap);
+      } else if (type === 'kiwi') {
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.26, 24), new THREE.MeshStandardMaterial({ color: '#7eb94a', roughness: 0.5 }));
+        body.castShadow = true; g.add(body);
+        const core = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.28, 16), new THREE.MeshStandardMaterial({ color: '#f3f9e8', roughness: 0.6 }));
+        g.add(core);
+      } else {
+        const seg = new THREE.Mesh(new THREE.SphereGeometry(0.44, 24, 18, 0, Math.PI * 0.65), new THREE.MeshStandardMaterial({ color: '#f69e28', roughness: 0.35 }));
+        seg.castShadow = true; g.add(seg);
+      }
+      g.scale.setScalar(scale);
+      return g;
+    }
+
+    // Sandwich Assembly Group
+    const sandoGroup = new THREE.Group();
+    sandoGroup.position.set(0, 0.18, 0);
+    scene.add(sandoGroup);
+
+    const crumbMat = new THREE.MeshStandardMaterial({ map: crumbTex, roughness: 0.85 });
+    const crustMat = new THREE.MeshStandardMaterial({ map: crustTex, roughness: 0.82 });
+    const creamMat = new THREE.MeshStandardMaterial({ color: '#fffdf9', roughness: 0.6 });
+
+    const bottomBread = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.34, 2.3), crumbMat);
+    bottomBread.position.y = 0.17; bottomBread.castShadow = true; bottomBread.receiveShadow = true;
+    const bottomCrust = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.32, 2.38), crustMat);
+    bottomCrust.position.y = 0.16;
+
+    const creamBase = new THREE.Mesh(new THREE.BoxGeometry(2.18, 0.28, 2.18), creamMat);
+    creamBase.position.y = 0.46; creamBase.visible = false; creamBase.castShadow = true;
+
+    const creamSeal = new THREE.Mesh(new THREE.BoxGeometry(2.22, 0.56, 2.22), creamMat);
+    creamSeal.position.y = 0.72; creamSeal.visible = false; creamSeal.castShadow = true;
+
+    const topBread = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.34, 2.3), crumbMat);
+    topBread.position.y = 1.65; topBread.visible = false; topBread.castShadow = true;
+    const topCrust = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.32, 2.38), crustMat);
+    topCrust.position.y = 1.65; topCrust.visible = false;
+
+    const fruitsHolder = new THREE.Group();
+    sandoGroup.add(bottomCrust, bottomBread, creamBase, fruitsHolder, creamSeal, topCrust, topBread);
+
+    // Halves Group (for cut & eat)
+    const halvesGroup = new THREE.Group();
+    halvesGroup.visible = false;
+    scene.add(halvesGroup);
 
     let stepIdx = 0;
     let preset = 'strawberry';
-    let whip = 0;
-    let actionProg = 0;
-    let placedFruits = [];
+    let progress = 0;
+    let placedCount = 0;
     let bites = 0;
-    let rubbingBowl = false;
-    let rubbingBoard = false;
+    let isDragging = false;
+    let autoTimer = null;
+    const plateFruits = [];
+    const halfMeshes = [];
 
-    // 立體飽滿水果 SVG（漸層、高光、側影、籽紋理）
-    function plumpFruitSVG(type, x, y, scale = 1, uid = 'f') {
-      if (type === 'strawberry') {
-        return `<g transform="translate(${x},${y}) scale(${scale})">
-          <defs>
-            <radialGradient id="sbGrad-${uid}" cx="35%" cy="28%" r="72%">
-              <stop offset="0%" stop-color="#FF9AA8"/>
-              <stop offset="55%" stop-color="#E75D73"/>
-              <stop offset="100%" stop-color="#B8384E"/>
-            </radialGradient>
-          </defs>
-          <ellipse cx="3" cy="18" rx="15" ry="6" fill="#5A2B24" opacity="0.22"/>
-          <path d="M0 -21 C16 -21 22 -3 0 22 C-22 -3 -16 -21 0 -21 Z" fill="url(#sbGrad-${uid})"/>
-          <ellipse cx="-6" cy="-7" rx="4.5" ry="8" transform="rotate(-18 -6 -7)" fill="#FFF" opacity="0.35"/>
-          <circle cx="-6" cy="2" r="1.2" fill="#FFE6A3"/>
-          <circle cx="6" cy="2" r="1.2" fill="#FFE6A3"/>
-          <circle cx="0" cy="10" r="1.2" fill="#FFE6A3"/>
-          <circle cx="-9" cy="-7" r="1.1" fill="#FFE6A3"/>
-          <circle cx="9" cy="-7" r="1.1" fill="#FFE6A3"/>
-          <path d="M-12 -18 L-4 -13 L0 -23 L4 -13 L12 -18 L6 -10 L0 -12 L-6 -10 Z" fill="#6CB56F"/>
-        </g>`;
-      }
-      if (type === 'kiwi') {
-        return `<g transform="translate(${x},${y}) scale(${scale})">
-          <defs>
-            <radialGradient id="kwGrad-${uid}" cx="35%" cy="30%" r="70%">
-              <stop offset="0%" stop-color="#B6E57D"/>
-              <stop offset="68%" stop-color="#7FBE4B"/>
-              <stop offset="100%" stop-color="#5B8C34"/>
-            </radialGradient>
-          </defs>
-          <ellipse cx="3" cy="16" rx="16" ry="6" fill="#463D30" opacity="0.2"/>
-          <circle cx="0" cy="0" r="19" fill="#8C6A43"/>
-          <circle cx="0" cy="-1.5" r="16.5" fill="url(#kwGrad-${uid})"/>
-          <ellipse cx="0" cy="-1.5" rx="7.5" ry="6" fill="#F6FBE9"/>
-          <circle cx="-10" cy="-5" r="1.5" fill="#2E2A24"/>
-          <circle cx="10" cy="-5" r="1.5" fill="#2E2A24"/>
-          <circle cx="-9" cy="6" r="1.5" fill="#2E2A24"/>
-          <circle cx="9" cy="6" r="1.5" fill="#2E2A24"/>
-          <circle cx="0" cy="-11" r="1.5" fill="#2E2A24"/>
-          <circle cx="0" cy="9" r="1.5" fill="#2E2A24"/>
-          <ellipse cx="-6" cy="-9" rx="4" ry="2.2" transform="rotate(-25 -6 -9)" fill="#FFF" opacity="0.4"/>
-        </g>`;
-      }
-      return `<g transform="translate(${x},${y}) scale(${scale})">
-        <defs>
-          <linearGradient id="mgGrad-${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#FFE17D"/>
-            <stop offset="60%" stop-color="#F5A623"/>
-            <stop offset="100%" stop-color="#D97714"/>
-          </linearGradient>
-        </defs>
-        <ellipse cx="3" cy="16" rx="18" ry="6" fill="#6E4712" opacity="0.22"/>
-        <rect x="-18" y="-14" width="36" height="28" rx="11" fill="url(#mgGrad-${uid})" transform="rotate(-8)"/>
-        <rect x="-11" y="-8" width="22" height="16" rx="7" fill="#FFEAA0" opacity="0.65" transform="rotate(-8)"/>
-        <path d="M-12 -8 L6 -8" stroke="#FFF" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
-      </g>`;
-    }
+    const $ = id => document.getElementById(id);
 
-    // 3D 立體厚切水果三明治斷面（含咬痕裁切）
-    function buildWedgeSVG(list, isLeft, biteLevel) {
-      const id = isLeft ? 'L' : 'R';
-      const clipHole = biteLevel === 1
-        ? `<path d="M 38 14 C 24 34 24 58 46 68 C 62 74 78 58 72 38 C 66 20 50 8 38 14 Z"/>`
-        : biteLevel === 2
-        ? `<path d="M 24 8 C 8 42 12 84 48 102 C 74 114 96 92 92 60 C 88 30 56 4 24 8 Z"/>`
-        : '';
-
-      const fA = list[0] || 'strawberry';
-      const fB = list[1] || 'kiwi';
-      const fC = list[2] || 'mango';
-
-      return `<svg viewBox="0 0 175 205" width="100%" height="100%">
-        <defs>
-          <clipPath id="bite-${id}">
-            <path d="M 0 0 L 175 0 L 175 205 L 0 205 Z ${clipHole}" clip-rule="evenodd"/>
-          </clipPath>
-        </defs>
-        <g clip-path="url(#bite-${id})">
-          <ellipse cx="90" cy="188" rx="64" ry="11" fill="#000" opacity="0.14"/>
-          <!-- 吐司側身厚度 -->
-          <path d="${isLeft ? '42 26 L138 176 L158 160 L66 18 Z' : '133 26 L37 176 L17 160 L109 18 Z'}" fill="#E6DAC8"/>
-          <!-- 外皮邊框 -->
-          <polygon points="42,26 146,176 24,176" fill="#FFFDF8" stroke="#D59D5D" stroke-width="9" stroke-linejoin="round"/>
-          <!-- 厚實鮮奶油夾心 -->
-          <polygon points="42,40 134,168 38,168" fill="#FFFFFF"/>
-          <!-- 立體果肉斷面 -->
-          ${plumpFruitSVG(fA, 62, 74, 0.92, id + '1')}
-          ${plumpFruitSVG(fB, 78, 114, 0.92, id + '2')}
-          ${plumpFruitSVG(fC, 96, 150, 0.88, id + '3')}
-        </g>
-      </svg>`;
-    }
-
-    function initMenuIcons() {
-      $('menuIconStrawberry').innerHTML = plumpFruitSVG('strawberry', 0, 0, 1.05, 'm1');
-      $('menuIconMixed').innerHTML = plumpFruitSVG('kiwi', -11, 6, 0.72, 'm2') + plumpFruitSVG('strawberry', 10, -2, 0.78, 'm3');
-      $('menuIconMango').innerHTML = plumpFruitSVG('mango', 0, 0, 1.05, 'm4');
-    }
-
-    function setStep(i) {
-      stepIdx = i;
-      const s = STEPS[i];
+    function setHUD() {
+      const s = STEPS[stepIdx];
       $('stepTitle').textContent = s.title;
       $('stepSub').textContent = s.sub;
-      $('stepBadge').textContent = s.badge;
-
-      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
-      if (s.key === 'menu') $('screen-menu').classList.add('active');
-      else if (s.key === 'whip') {
-        whip = 0;
-        $('whipBar').style.width = '0%';
-        $('whipPct').textContent = '0%';
-        $('bowlCreamPath').setAttribute('d', 'M40 76 Q140 166 240 76 Q140 65 40 76 Z');
-        $('screen-whip').classList.add('active');
-      } else if (s.key === 'eat') {
-        setupEat();
-      } else {
-        setupBoard(s.key);
-      }
+      $('progLabel').textContent = s.key === 'eat' ? 'Bites' : 'Progress';
+      const pct = s.key === 'eat' ? Math.round((bites / 6) * 100) : Math.round(progress);
+      $('barFill').style.width = pct + '%';
+      $('progPct').textContent = pct + '%';
+      $('btnBite').style.display = s.key === 'eat' ? 'inline-block' : 'none';
+      $('progPill').style.display = s.key === 'menu' ? 'none' : 'flex';
     }
 
-    function setupBoard(key) {
-      $('screen-board').classList.add('active');
-      actionProg = 0;
-      $('actionBar').setAttribute('width', 0);
-      $('fruitTray').style.display = 'none';
-      $('cutGuide').setAttribute('opacity', 0);
-
-      if (key === 'pipe1') {
-        placedFruits = [];
-        $('fruitsGroup').innerHTML = '';
-        $('creamRect').setAttribute('opacity', 0);
-        $('sealRect').setAttribute('opacity', 0);
-        $('crustRect').setAttribute('opacity', 1);
-        $('toolPill').textContent = '刷動抹奶油';
-        $('boardHint').textContent = '在吐司上按住來回刷動鋪滿奶油';
-      } else if (key === 'lay') {
-        $('creamRect').setAttribute('opacity', 0.96);
-        $('toolPill').textContent = '點選水果';
-        $('boardHint').textContent = '點擊下方 3 顆立體水果放進奶油';
-        renderTray();
-      } else if (key === 'cover') {
-        $('toolPill').textContent = '刷動封層';
-        $('boardHint').textContent = '按住來回刷動蓋上一層奶油';
-      } else if (key === 'trim') {
-        $('toolPill').textContent = '刷動去邊';
-        $('boardHint').textContent = '按住來回刷動切掉吐司邊';
-      } else if (key === 'cut') {
-        $('cutGuide').setAttribute('opacity', 0.75);
-        $('toolPill').textContent = '刷動對切';
-        $('boardHint').textContent = '按住來回刷動對切三明治';
-      }
+    function clearPlateFruits() {
+      plateFruits.forEach(m => plateGroup.remove(m));
+      plateFruits.length = 0;
     }
 
-    function renderTray() {
-      const tray = $('fruitTray');
-      tray.innerHTML = '';
-      tray.style.display = 'flex';
-      const coords = [{ x: 76, y: 142 }, { x: 148, y: 142 }, { x: 112, y: 82 }];
+    function buildHalves() {
+      halvesGroup.clear();
+      halfMeshes.length = 0;
+      const list = PRESETS[preset];
+      [-1.35, 1.35].forEach((xPos, idx) => {
+        const g = new THREE.Group();
+        const slab = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.25, 2.05), creamMat);
+        slab.castShadow = true; slab.receiveShadow = true;
+        const backCrust = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.28, 2.08), crustMat);
+        backCrust.position.x = idx === 0 ? -0.56 : 0.56;
+        g.add(slab, backCrust);
 
-      PRESETS[preset].forEach((type, idx) => {
-        const btn = document.createElement('button');
-        btn.className = 'fruit-pick';
-        btn.innerHTML = `<svg width="26" height="26" viewBox="-24 -24 48 48">${plumpFruitSVG(type, 0, 0, 0.95, 't' + idx)}</svg><span>${type}</span>`;
-        btn.onclick = () => {
-          if (placedFruits.length >= 3) return;
-          const pos = coords[placedFruits.length];
-          placedFruits.push({ type, ...pos });
-          $('fruitsGroup').innerHTML = placedFruits.map((f, i) => plumpFruitSVG(f.type, f.x, f.y, 1.08, 'p' + i)).join('');
-          btn.disabled = true;
-          if (placedFruits.length === 3) setTimeout(() => setStep(4), 320);
-        };
-        tray.appendChild(btn);
+        // Cross-section fruits on the inner cut face
+        const zOffsets = [-0.62, 0, 0.62];
+        zOffsets.forEach((z, i) => {
+          const f = createFruitMesh(list[i], 0.56);
+          f.rotation.z = Math.PI / 2;
+          f.position.set(idx === 0 ? 0.52 : -0.52, 0, z);
+          g.add(f);
+        });
+
+        g.position.set(xPos, 0.62, 0);
+        halvesGroup.add(g);
+        halfMeshes.push(g);
       });
     }
 
-    function setupEat() {
-      $('screen-eat').classList.add('active');
-      bites = 0;
-      renderEat();
-      $('eatHint').textContent = '點擊三明治或按鈕咬一口';
+    function goStep(i) {
+      clearInterval(autoTimer);
+      stepIdx = i;
+      progress = 0;
+      const key = STEPS[i].key;
+
+      $('menuOverlay').classList.toggle('hidden', key !== 'menu');
+      bowlGroup.visible = key === 'whip';
+      mixerGroup.visible = key === 'whip';
+      knifeGroup.visible = key === 'slice' || key === 'trim' || key === 'cut';
+      bagGroup.visible = key === 'pipe1' || key === 'cover';
+      plateGroup.visible = key === 'lay' || key === 'eat';
+      sandoGroup.visible = ['slice', 'pipe1', 'lay', 'cover', 'trim'].includes(key);
+      halvesGroup.visible = key === 'cut' || key === 'eat';
+
+      if (key === 'slice') {
+        bottomBread.visible = true; bottomCrust.visible = true;
+        creamBase.visible = false; creamSeal.visible = false;
+        topBread.visible = false; topCrust.visible = false;
+        fruitsHolder.clear(); placedCount = 0;
+        knifeGroup.position.set(0, 0.9, 0); knifeGroup.rotation.set(0, Math.PI / 2, 0);
+      } else if (key === 'pipe1') {
+        bagGroup.position.set(0, 1.35, 0);
+      } else if (key === 'lay') {
+        clearPlateFruits();
+        const offsets = [-0.85, 0, 0.85];
+        PRESETS[preset].forEach((t, idx) => {
+          const m = createFruitMesh(t, 0.72);
+          m.position.set(offsets[idx], 0.42, 0);
+          m.userData = { type: t, index: idx, placed: false };
+          plateGroup.add(m);
+          plateFruits.push(m);
+        });
+      } else if (key === 'cover') {
+        bagGroup.position.set(0, 1.55, 0);
+      } else if (key === 'trim') {
+        knifeGroup.position.set(0, 0.9, 1.25); knifeGroup.rotation.set(0, 0, 0);
+      } else if (key === 'cut') {
+        buildHalves();
+        halvesGroup.position.set(0, 0.18, 0);
+        halfMeshes[0].position.x = -0.54;
+        halfMeshes[1].position.x = 0.54;
+        knifeGroup.position.set(0, 1.55, 0); knifeGroup.rotation.set(0, Math.PI / 2, 0);
+      } else if (key === 'eat') {
+        bites = 0;
+        buildHalves();
+        plateGroup.position.set(0, -0.05, 0);
+        plateGroup.scale.setScalar(1.55);
+        halvesGroup.position.set(0, 0.35, 0);
+        halfMeshes[0].position.x = -1.25;
+        halfMeshes[1].position.x = 1.25;
+      }
+      setHUD();
     }
 
-    function renderEat() {
-      const list = placedFruits.length ? placedFruits.map(f => f.type) : PRESETS[preset];
-      const lBite = Math.min(3, bites);
-      const rBite = Math.max(0, Math.min(3, bites - 3));
+    function advanceProgress(delta) {
+      const key = STEPS[stepIdx].key;
+      progress = Math.min(100, progress + delta);
 
-      $('halfLeft').innerHTML = buildWedgeSVG(list, true, lBite);
-      $('halfRight').innerHTML = buildWedgeSVG([list[2], list[0], list[1]], false, rBite);
-
-      $('halfLeft').className = `wedge-btn ${lBite === 3 ? 'gone' : ''}`;
-      $('halfRight').className = `wedge-btn ${rBite === 3 ? 'gone' : ''}`;
-
-      if (bites >= 6) $('eatHint').textContent = '吃完了！按 Reset 再做一份';
-    }
-
-    document.querySelectorAll('.choice').forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll('.choice').forEach(b => b.classList.remove('selected'));
-        btn.classList.add('selected');
-        preset = btn.dataset.preset;
-      };
-    });
-    $('btnCook').onclick = () => setStep(1);
-    $('btnReset').onclick = () => setStep(0);
-
-    $('bowlZone').addEventListener('pointerdown', () => rubbingBowl = true);
-    $('board').addEventListener('pointerdown', () => {
-      if (STEPS[stepIdx].key !== 'lay') rubbingBoard = true;
-    });
-    window.addEventListener('pointerup', () => { rubbingBowl = false; rubbingBoard = false; });
-
-    window.addEventListener('pointermove', e => {
-      if (rubbingBowl && STEPS[stepIdx].key === 'whip' && e.buttons !== 0) {
-        whip = Math.min(100, whip + 3.5);
-        $('whipBar').style.width = whip + '%';
-        $('whipPct').textContent = Math.round(whip) + '%';
-        const lift = whip * 0.36;
-        $('bowlCreamPath').setAttribute('d', `M40 ${76 - lift} Q140 ${166 - lift * 0.6} 240 ${76 - lift} Q140 ${65 - lift} 40 ${76 - lift} Z`);
-        if (whip >= 100) {
-          rubbingBowl = false;
-          setTimeout(() => setStep(2), 200);
+      if (key === 'whip') {
+        creamDome.scale.y = 0.28 + (progress / 100) * 0.42;
+        creamDome.position.y = 0.85 + (progress / 100) * 0.24;
+      } else if (key === 'pipe1') {
+        creamBase.visible = true;
+        creamBase.scale.set(0.3 + 0.7 * (progress / 100), 0.25 + 0.75 * (progress / 100), 1);
+      } else if (key === 'cover') {
+        creamSeal.visible = true;
+        creamSeal.scale.y = progress / 100;
+        if (progress > 65) {
+          topBread.visible = true; topCrust.visible = true;
+          const t = (progress - 65) / 35;
+          topBread.position.y = 1.65 - t * 0.56;
+          topCrust.position.y = 1.65 - t * 0.56;
         }
+      } else if (key === 'trim') {
+        const s = 1 - (progress / 100) * 0.04;
+        bottomCrust.scale.set(s, 1, s);
+        topCrust.scale.set(s, 1, s);
+        if (progress >= 100) { bottomCrust.visible = false; topCrust.visible = false; }
+      } else if (key === 'cut') {
+        const sep = (progress / 100) * 0.95;
+        halfMeshes[0].position.x = -0.54 - sep;
+        halfMeshes[1].position.x = 0.54 + sep;
       }
 
-      if (rubbingBoard && e.buttons !== 0) {
-        const key = STEPS[stepIdx].key;
-        if (key === 'lay') return;
-        actionProg = Math.min(100, actionProg + 4.5);
-        $('actionBar').setAttribute('width', (actionProg / 100) * 168);
-        if (key === 'pipe1') $('creamRect').setAttribute('opacity', actionProg / 100);
-        if (key === 'cover') $('sealRect').setAttribute('opacity', (actionProg / 100) * 0.58);
-        if (key === 'trim') $('crustRect').setAttribute('opacity', 1 - actionProg / 100);
+      setHUD();
+      if (progress >= 100) {
+        isDragging = false;
+        setTimeout(() => goStep(stepIdx + 1), 320);
+      }
+    }
 
-        if (actionProg >= 100) {
-          rubbingBoard = false;
-          setTimeout(() => setStep(stepIdx + 1), 220);
+    // Pointer interaction
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.75);
+
+    function updatePointer(e) {
+      const r = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+      pointer.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+    }
+
+    renderer.domElement.addEventListener('pointerdown', e => {
+      updatePointer(e);
+      const key = STEPS[stepIdx].key;
+      if (key === 'lay') {
+        const hits = raycaster.intersectObjects(plateFruits, true);
+        if (hits.length) {
+          let obj = hits[0].object;
+          while (obj.parent && !obj.userData.type) obj = obj.parent;
+          if (obj.userData.type && !obj.userData.placed) {
+            obj.userData.placed = true;
+            obj.visible = false;
+            const f = createFruitMesh(obj.userData.type, 0.72);
+            const spots = [[-0.62, 0.78, -0.35], [0.62, 0.78, 0.35], [0, 0.86, 0]];
+            f.position.set(...spots[placedCount]);
+            fruitsHolder.add(f);
+            placedCount++;
+            if (placedCount === 3) setTimeout(() => goStep(stepIdx + 1), 350);
+          }
         }
+        return;
+      }
+      if (key === 'eat') {
+        takeBite();
+        return;
+      }
+      isDragging = true;
+    });
+
+    window.addEventListener('pointerup', () => { isDragging = false; });
+    window.addEventListener('pointermove', e => {
+      if (!isDragging) return;
+      updatePointer(e);
+      const pt = new THREE.Vector3();
+      if (!raycaster.ray.intersectPlane(groundPlane, pt)) return;
+      const key = STEPS[stepIdx].key;
+
+      if (key === 'whip') {
+        mixerGroup.position.set(THREE.MathUtils.clamp(pt.x, -1.2, 1.2), 1.55, THREE.MathUtils.clamp(pt.z, -1.2, 1.2));
+        advanceProgress(2.6);
+      } else if (key === 'pipe1' || key === 'cover') {
+        bagGroup.position.set(THREE.MathUtils.clamp(pt.x, -1.2, 1.2), key === 'pipe1' ? 1.05 : 1.45, THREE.MathUtils.clamp(pt.z, -1.2, 1.2));
+        advanceProgress(3.0);
+      } else if (key === 'slice' || key === 'trim' || key === 'cut') {
+        knifeGroup.position.set(THREE.MathUtils.clamp(pt.x, -1.4, 1.4), 0.95, THREE.MathUtils.clamp(pt.z, -1.4, 1.4));
+        advanceProgress(3.2);
       }
     });
 
     function takeBite() {
-      if (bites < 6) {
-        bites++;
-        renderEat();
-      }
+      if (bites >= 6) return;
+      bites++;
+      const targetHalf = bites <= 3 ? halfMeshes[0] : halfMeshes[1];
+      const stage = bites <= 3 ? bites : bites - 3;
+      if (stage === 3) targetHalf.visible = false;
+      else targetHalf.scale.setScalar(1 - stage * 0.28);
+      setHUD();
     }
 
+    document.querySelectorAll('.preset').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.preset').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        preset = btn.dataset.preset;
+      };
+    });
+    $('btnCook').onclick = () => goStep(1);
+    $('btnReset').onclick = () => goStep(0);
     $('btnBite').onclick = takeBite;
-    $('halfLeft').onclick = takeBite;
-    $('halfRight').onclick = takeBite;
 
-    initMenuIcons();
+    $('btnAuto').onclick = () => {
+      const key = STEPS[stepIdx].key;
+      if (key === 'menu') { goStep(1); return; }
+      if (key === 'eat') { takeBite(); return; }
+      if (key === 'lay') {
+        plateFruits.forEach((obj, idx) => {
+          if (!obj.userData.placed) {
+            obj.userData.placed = true; obj.visible = false;
+            const f = createFruitMesh(obj.userData.type, 0.72);
+            const spots = [[-0.62, 0.78, -0.35], [0.62, 0.78, 0.35], [0, 0.86, 0]];
+            f.position.set(...spots[placedCount]); fruitsHolder.add(f); placedCount++;
+          }
+        });
+        setTimeout(() => goStep(stepIdx + 1), 350);
+        return;
+      }
+      autoTimer = setInterval(() => {
+        advanceProgress(8);
+        if (progress >= 100) clearInterval(autoTimer);
+      }, 60);
+    };
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      if (mixerGroup.visible) {
+        beaterL.rotation.z = t * 26;
+        beaterR.rotation.z = -t * 26;
+      }
+      renderer.render(scene, camera);
+    }
+    setHUD();
+    animate();
   </script>
 </body>
 </html>
