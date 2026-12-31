@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>奶呼呼水果三明治工房 | Creamy Fruit Sando Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-decor decor-1"></div>
+  <div class="bg-decor decor-2"></div>
+  <div class="bg-decor decor-3"></div>
+
+  <header class="app-header">
+    <div class="badge">☁️ 療癒系手作烘焙坊</div>
+    <h1>奶呼呼水果三明治工房</h1>
+    <p class="subtitle">選一塊鬆軟吐司、抹上厚厚的雲朵鮮奶油，排入甜滋滋的當季水果吧！</p>
+  </header>
+
+  <main class="studio-container">
+    <section class="panel pantry-panel" aria-label="食材區">
+      <div class="panel-header">
+        <h2>🧁 1. 挑選美味食材</h2>
+        <span class="hint">點擊加入三明治</span>
+      </div>
+
+      <div class="category-group">
+        <h3>🍞 鬆軟吐司（基底與蓋子）</h3>
+        <div class="option-grid" id="bread-options">
+          <button class="item-card active" data-type="bread" data-value="milk" data-name="生吐司原味">
+            <span class="swatch bread-milk"></span>
+            <span class="item-title">生吐司原味</span>
+            <span class="item-desc">奶香濃郁</span>
+          </button>
+          <button class="item-card" data-type="bread" data-value="brioche" data-name="奶油布里歐">
+            <span class="swatch bread-brioche"></span>
+            <span class="item-title">奶油布里歐</span>
+            <span class="item-desc">金黃蛋香</span>
+          </button>
+          <button class="item-card" data-type="bread" data-value="matcha" data-name="宇治抹茶吐司">
+            <span class="swatch bread-matcha"></span>
+            <span class="item-title">宇治抹茶吐司</span>
+            <span class="item-desc">微苦回甘</span>
+          </button>
+          <button class="item-card" data-type="bread" data-value="cocoa" data-name="可可生吐司">
+            <span class="swatch bread-cocoa"></span>
+            <span class="item-title">可可生吐司</span>
+            <span class="item-desc">醇厚微甜</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="category-group">
+        <h3>🍦 雲朵鮮奶油</h3>
+        <div class="option-grid" id="cream-options">
+          <button class="item-card active" data-type="cream" data-value="vanilla" data-name="北海道香草鮮奶油">
+            <span class="swatch cream-vanilla"></span>
+            <span class="item-title">香草鮮奶油</span>
+            <span class="item-desc">經典綿密</span>
+          </button>
+          <button class="item-card" data-type="cream" data-value="strawberry" data-name="粉紅草莓卡士達">
+            <span class="swatch cream-strawberry"></span>
+            <span class="item-title">草莓卡士達</span>
+            <span class="item-desc">酸甜粉嫩</span>
+          </button>
+          <button class="item-card" data-type="cream" data-value="custard" data-name="濃郁布丁卡士達">
+            <span class="swatch cream-custard"></span>
+            <span class="item-title">布丁卡士達</span>
+            <span class="item-desc">香滑蛋奶</span>
+          </button>
+          <button class="item-card" data-type="cream" data-value="matcha" data-name="靜岡抹茶奶霜">
+            <span class="swatch cream-matcha"></span>
+            <span class="item-title">抹茶奶霜</span>
+            <span class="item-desc">清新茶韻</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="category-group">
+        <h3>🍓 新鮮水果（最多可放 5 個）</h3>
+        <div class="fruit-grid" id="fruit-options">
+          <button class="fruit-btn" data-fruit="strawberry" data-name="大湖草莓" data-emoji="🍓">
+            <span class="fruit-icon">🍓</span><span>大湖草莓</span>
+          </button>
+          <button class="fruit-btn" data-fruit="kiwi" data-name="綠奇異果" data-emoji="🥝">
+            <span class="fruit-icon">🥝</span><span>綠奇異果</span>
+          </button>
+          <button class="fruit-btn" data-fruit="mango" data-name="愛文芒果" data-emoji="🥭">
+            <span class="fruit-icon">🥭</span><span>愛文芒果</span>
+          </button>
+          <button class="fruit-btn" data-fruit="orange" data-name="砂糖橘子" data-emoji="🍊">
+            <span class="fruit-icon">🍊</span><span>砂糖橘子</span>
+          </button>
+          <button class="fruit-btn" data-fruit="grape" data-name="麝香綠葡萄" data-emoji="🍇">
+            <span class="fruit-icon">🍇</span><span>麝香葡萄</span>
+          </button>
+          <button class="fruit-btn" data-fruit="banana" data-name="焦糖香蕉" data-emoji="🍌">
+            <span class="fruit-icon">🍌</span><span>甜熟香蕉</span>
+          </button>
+          <button class="fruit-btn" data-fruit="peach" data-name="水蜜桃" data-emoji="🍑">
+            <span class="fruit-icon">🍑</span><span>粉嫩水蜜桃</span>
+          </button>
+          <button class="fruit-btn" data-fruit="blueberry" data-name="野生藍莓" data-emoji="🫐">
+            <span class="fruit-icon">🫐</span><span>野生藍莓</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel stage-panel" aria-label="三明治製作台">
+      <div class="stage-top-bar">
+        <div class="step-pills">
+          <span class="step-pill active" id="pill-build">① 疊疊樂組裝</span>
+          <span class="step-pill" id="pill-cut">② 切開看橫切面</span>
+        </div>
+        <div class="quick-actions">
+          <button class="btn-soft" id="btn-random">🎲 隨機配方</button>
+          <button class="btn-soft" id="btn-reset">🔄 重置</button>
+        </div>
+      </div>
+
+      <div class="canvas-area" id="canvas-area">
+        <div class="assembly-view" id="assembly-view">
+          <div class="plate">
+            <div class="sandwich-stack" id="sandwich-stack">
+              <div class="toast-slice top-toast hidden" id="top-toast">
+                <div class="toast-crust"></div>
+                <div class="toast-crumb"></div>
+              </div>
+              <div class="cream-layer top-cream hidden" id="top-cream"></div>
+              <div class="fruit-layer" id="fruit-layer">
+                <div class="empty-prompt" id="empty-prompt">
+                  點擊左側水果放進鮮奶油裡吧 ✨<br/>
+                  <small>（點擊已放入的水果可以單獨拿掉喔）</small>
+                </div>
+              </div>
+              <div class="cream-layer bottom-cream" id="bottom-cream"></div>
+              <div class="toast-slice bottom-toast" id="bottom-toast">
+                <div class="toast-crust"></div>
+                <div class="toast-crumb"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cross-section-view hidden" id="cross-section-view">
+          <div class="sparkle s1">✨</div>
+          <div class="sparkle s2">🌸</div>
+          <div class="sparkle s3">✨</div>
+          <div id="sando-svg-container"></div>
+          <div class="sando-name-tag" id="sando-name-tag">草莓雲朵生吐司三明治</div>
+        </div>
+      </div>
+
+      <div class="stage-controls">
+        <button class="btn-primary" id="btn-toggle-top">🍞 蓋上頂部吐司</button>
+        <button class="btn-accent" id="btn-cut" disabled>🔪 切開看橫切面！</button>
+      </div>
+    </section>
+
+    <section class="panel recipe-panel" aria-label="食譜小卡">
+      <div class="panel-header">
+        <h2>📋 2. 專屬食譜小卡</h2>
+      </div>
+
+      <div class="recipe-card" id="recipe-card">
+        <div class="tape"></div>
+        <div class="recipe-title-edit">
+          <label for="custom-title">為你的三明治取個名字：</label>
+          <input type="text" id="custom-title" value="初戀草莓雲朵三明治" maxlength="18" />
+        </div>
+
+        <ul class="ingredient-summary" id="ingredient-summary">
+          <li><span>🍞 吐司基底：</span><strong id="summary-bread">生吐司原味</strong></li>
+          <li><span>🍦 抹醬夾心：</span><strong id="summary-cream">北海道香草鮮奶油</strong></li>
+          <li><span>🍓 水果配置：</span><strong id="summary-fruits">尚未放入水果</strong></li>
+        </ul>
+
+        <div class="cute-meter">
+          <div class="meter-label">
+            <span>奶呼呼治癒指數</span>
+            <span id="healing-score">85%</span>
+          </div>
+          <div class="meter-bar">
+            <div class="meter-fill" id="meter-fill" style="width: 85%;"></div>
+          </div>
+        </div>
+
+        <p class="chef-note" id="chef-note">
+          💡 小提示：放入 3～5 顆不同顏色的水果，切開時的斷面會像花朵一樣漂亮喔！
+        </p>
+      </div>
+
+      <button class="btn-save" id="btn-download">📸 下載可愛橫切面明信片</button>
+      <p class="save-hint">（會自動將你的三明治繪製成 PNG 圖片下載）</p>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>Made with 🥛 & 🍓 | 奶呼呼水果三明治工房 Creamy Fruit Sando Studio</p>
+  </footer>
+
+  <canvas id="export-canvas" width="800" height="640" style="display:none;"></canvas>
+  <script src="script.js"></script>
+</body>
+</html>
